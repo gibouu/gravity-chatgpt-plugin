@@ -22,7 +22,7 @@
         "displayName": "Gravity",
         "developerName": "Gibril Bachouchi",
         "shortDescription": "Know who to reach next",
-        "longDescription": "Search for people by company and role. Gravity shows the routes in your visible network and additional matches from its prospect board. Select a person to review the evidence, draft a message, or add a watch. First-use setup can review your connected Gravity sources and writing preferences. Choose Gmail, Calendar, or a CRM available in ChatGPT for a bounded contact or writing review in the conversation.",
+        "longDescription": "Choose a question or search for people by role and company. Review network routes and additional Gravity prospects, keep people for a shortlist, and ask for more verified public profiles. Select a Gravity contact to draft a message or add a watch. For account setup, choose the work sources and sent-writing evidence to review in the conversation.",
         "category": "Business & Operations",
         "capabilities": [
           "Interactive",
@@ -47,7 +47,7 @@
       },
       "publication": {
         "countries": [],
-        "release_notes": "Adds a task-first setup, company and role search, selected-person tracking, and evidence-based writing preferences. Users can choose work sources available in ChatGPT for a bounded review in the conversation."
+        "release_notes": "Adds task-first setup, company and role search, shortlist review, on-demand discovery of public profiles, selected-person tracking, and writing preferences based on available evidence."
       }
     }
   },
