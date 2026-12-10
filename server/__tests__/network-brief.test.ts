@@ -127,6 +127,27 @@ describe("the Gravity network brief app", () => {
     expect((await call({ window: 14 })).isError).toBe(true);
   });
 
+  it("prefills exact user text only after resolving a visible person, without saving", async () => {
+    const text = "  Bonjour Ines,\n\nOn se parle jeudi ?  \n";
+    const before = await db.query<{ asks: number; direct: number }>(
+      "select (select count(*)::int from asks) as asks, (select count(*)::int from direct_outreach_drafts) as direct",
+    );
+    const focused = await call({ person: ID.ines, draft_text: text });
+    expect(focused.structuredContent).toMatchObject({
+      view: "person", person: { id: ID.ines }, draftText: text,
+    });
+    expect(JSON.stringify(focused.content)).not.toContain("Bonjour Ines");
+    expect((await call({ person: ID.daniel, draft_text: text })).structuredContent).not.toHaveProperty("draftText");
+    await addFact(db, { personId: ID.james, field: "company", value: "Ledgerline", source: "manual", ownerId: ID.sam });
+    await addFact(db, { personId: ID.ines, field: "company", value: "Ledgerline Labs", source: "manual", ownerId: ID.sam });
+    expect((await call({ person: "Ledgerline", draft_text: text })).structuredContent).toMatchObject({ view: "choices" });
+    expect((await call({ person: "Ledgerline", draft_text: text })).structuredContent).not.toHaveProperty("draftText");
+    expect((await call({ draft_text: text })).structuredContent).toMatchObject({ view: "empty" });
+    expect((await call({ person: ID.ines, draft_text: "  " })).isError).toBe(true);
+    expect((await call({ person: ID.ines, draft_text: "x".repeat(4001) })).isError).toBe(true);
+    expect(await db.query("select (select count(*)::int from asks) as asks, (select count(*)::int from direct_outreach_drafts) as direct")).toEqual(before);
+  });
+
   it("returns the same brief on retry and leaves Gravity watches and asks alone", async () => {
     const snapshot = () => db.query<{ watches: number; asks: number }>(
       "select (select count(*)::int from watches) as watches, (select count(*)::int from asks) as asks",
