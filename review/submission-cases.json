@@ -1,10 +1,10 @@
 {
   "prompts": [
-    "Try Gravity with what I already shared here.",
-    "Who should I reconnect with from the last six months?",
-    "Can you check older interactions if six months is too sparse? Ask before expanding.",
-    "Who in my Gravity circle could introduce me to Casey Vale?",
-    "Help me draft an intro to Morgan Moss. Show me the exact text before saving."
+    "Set up Gravity with my work sources and writing style.",
+    "Find people in sales at Stripe.",
+    "Review my last six months of Gravity contacts.",
+    "Watch the first network person I select.",
+    "Draft a short note in my voice using my kept Gravity preferences."
   ],
   "test_cases": {
     "positive": [
@@ -21,10 +21,10 @@
         "expected_behavior": "Call reconnect_history with months=6 or omit months. Return at most three eligible people, the interaction dates and evidence, and the requested and observed date ranges. Report gaps and avoid claiming the entire email or calendar history was searched. Do not request 24 months when the result is sufficient."
       },
       {
-        "description": "Sparse authenticated lookback. The dedicated fictional reviewer account contains at least one eligible direct interaction 14 months ago, fewer than three eligible contacts within six months, and a record older than 24 months. Give explicit approval to expand only after the first result.",
-        "prompt": "Check who I could reconnect with from my Gravity records. Start with six months and ask me if it’s worth looking further back.",
-        "tools_triggered": "reconnect_history",
-        "expected_behavior": "Make a six-month call first. If sparse is true, show the evidence gap, ask for permission to look back up to 24 months, and wait. Only after approval call with months=24, show any qualifying 14-month evidence with its date, and exclude records older than the returned window. State coverage limits."
+        "description": "Role and company search using the signed-in reviewer account. Results are bounded by its visible graph and prospect board.",
+        "prompt": "Find people in sales at Stripe. Show the route for people I can reach and any additional board prospects.",
+        "tools_triggered": "search_people",
+        "expected_behavior": "Pass Stripe and sales as the company and role filters. Show up to six visible network matches and three further board matches, preserve returned identities and evidence, and accept an empty group. Do not invent profiles or people with no matching title. No watch or draft write."
       },
       {
         "description": "Authenticated path and exact draft write. In the fictional reviewer account, Casey Vale has two visible routes and Morgan Moss is eligible. There is no open ask. Select Morgan, prepare and edit a draft. Review it and cancel once. Reopen, approve the exact draft only if it matches, then confirm the receipt.",
@@ -33,10 +33,10 @@
         "expected_behavior": "Resolve Casey and show the evidence for both legs of the selected route. The panel previews an editable draft. Cancel leaves no saved draft. Approval writes the exact reviewed text once after rechecking access and version, and returns an unsent receipt. No message is sent."
       },
       {
-        "description": "Sourced post. The fictional reviewer account has an eligible board target and a dated professional news item linking to reviewer-accessible material. Do not use the example.org placeholder from the standalone demo as evidence.",
-        "prompt": "What could I post based on Casey Vale’s recent professional talk? Link the source and leave the draft here.",
-        "tools_triggered": "who_knows, hooks_for",
-        "expected_behavior": "Resolve the correct Casey and use a confirmed professional hook. Cite the date and source returned by the tool. Leave a concise draft in chat. Do not disclose private relationship details or publish the draft."
+        "description": "First-use setup using only connected Gravity sources. The host’s Setup action invokes the bundled onboarding skill.",
+        "prompt": "Set up Gravity using my linked Gravity account. Show who I have had contact with and what you can support about how I write. Keep it in this chat.",
+        "tools_triggered": "start_gravity, account_context, reconnect_history",
+        "expected_behavior": "Open the starter, read account context and six months of dated activity, and describe available source coverage. Give a small evidence-backed shortlist. Distinguish kept and proposed writing preferences or explain that no sent-writing evidence is available. Do not open unrelated connectors, upload records, write facts or save a watch."
       }
     ],
     "negative": [

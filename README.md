@@ -4,11 +4,11 @@ Gravity helps a rep answer three questions in a conversation. Why reach out now?
 
 ## Try it
 
-Open Gravity in ChatGPT and choose **Draft from this chat**. Try “Who should I reconnect with, based on what I’ve shared here?” Gravity helps you choose a next step and draft what to say using only the professional details you chose for the conversation. No Gravity account is needed for this first recommendation.
+Choose **Set up Gravity** after installation. On hosts that support onboarding, Setup opens the bundled skill in this conversation or a new one. Start with a person, a company and role, or a writing task. You can also ask for setup on a later visit.
 
-![Gravity starter in the browser demo, with Draft from this chat and Find a reconnect buttons](demo/start-gravity.png)
+Try “Find people in sales at Stripe.” With your Gravity account connected, the search shows up to six people in your visible network and up to three further matches from the Gravity prospect board. For an explicit outside-network search, ChatGPT can fill available discovery slots with verified public profiles and source links. Select a Gravity result to see the evidence, draft a follow-up, or add a watch. “Who should I reconnect with?” uses six months of stored mail and calendar evidence and shows the dates and coverage.
 
-Connect Gravity when you want to read your saved network. Ask “Who should I reconnect with from the last six months?” Gravity reports the dates and sources it can see from its stored records. If the evidence is sparse, you can choose to expand up to two years. The tool reports gaps in coverage.
+To build an initial contact list or writing profile, choose the work sources for this chat. The skill can use available Gmail, Calendar, and CRM tools for bounded reads. It uses original text from your own sent messages for a tone sample when you request it. You can also draft from a goal and details you provide in chat.
 
 Explore the [interactive browser demo](https://gibouu.github.io/gravity-chatgpt-plugin/) with fictional people, or run it locally. Open a person, compare introduction paths, and review an unsent draft.
 
@@ -25,7 +25,7 @@ codex plugin marketplace add gibouu/gravity-chatgpt-plugin --ref marketplace
 codex plugin add gravity-chatgpt-plugin@gravity-team
 ```
 
-Restart the ChatGPT desktop app and open a new chat in Codex or Work mode. Choose Gravity and start in the conversation. Connect your Gravity account only when you want a live lookup. If your Codex CLI does not prompt for authorization, run `codex mcp list` to see the configured server name, then use `codex mcp login <name>`.
+Restart the ChatGPT desktop app and open a new chat in Codex or Work mode. Choose Gravity and run Setup or enter a task. Connect your Gravity account for live network results. For an existing team installation, run `codex plugin marketplace upgrade gravity-team` and `codex plugin add gravity-chatgpt-plugin@gravity-team` to install the current catalog version. If your Codex CLI does not prompt for authorization, run `codex mcp list` to see the configured server name, then use `codex mcp login <name>`.
 
 Workspace admins who use package uploads can download a portable plugin ZIP from the releases page. [Gravity releases](https://github.com/gibouu/gravity-chatgpt-plugin/releases) · [OpenAI marketplace setup](https://developers.openai.com/plugins/build/plugins/)
 
@@ -33,7 +33,9 @@ Workspace admins who use package uploads can download a portable plugin ZIP from
 
 | Ask | Skill | Result |
 | --- | --- | --- |
-| Can I try Gravity before connecting? | onboard-gravity | A first recommendation from context you choose in ChatGPT |
+| Set up my work sources and writing style | onboard-gravity | A sourced contact shortlist and a draft in the sender’s voice |
+| Find people in sales at Stripe | find-reachable-buyers | Network routes and additional board matches for that company and role |
+| Watch this person | watch-network | A verified Gravity watch for the selected identity |
 | Who should I reconnect with from six months? | network-brief | A read of available Gravity records and their coverage |
 | Who should I reach out to this week? | network-brief | Watched signals, relationship changes and next steps |
 | Which buyers are already within reach? | find-reachable-buyers | Accounts that fit, named routes and a next action |
