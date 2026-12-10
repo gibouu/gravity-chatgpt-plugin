@@ -1,12 +1,21 @@
-"""Validate the distributable files and produce a Plugin Creator archive."""
+"""Build a portable Gravity plugin and optional team or demo marketplace."""
 import argparse
 import json
-import shutil
 import subprocess
 from pathlib import Path
-from zipfile import ZIP_DEFLATED, ZipFile
+from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parents[1]
+parser = argparse.ArgumentParser(description=__doc__)
+marketplaces = parser.add_mutually_exclusive_group()
+marketplaces.add_argument("--team-marketplace", type=Path, metavar="NEW_DIR",
+                          help="Create a release catalog with the production OAuth connection.")
+marketplaces.add_argument("--demo-marketplace", action="store_true",
+                          help="Create a local catalog using the fictional loopback server.")
+args = parser.parse_args()
+if args.team_marketplace and args.team_marketplace.exists():
+    parser.error("--team-marketplace needs a new directory to avoid mixing release files")
+
 manifest = json.loads((ROOT / "plugin.json").read_text())
 settings = manifest["extensions"]["com.openai"]
 interface = settings["interface"]
@@ -32,23 +41,27 @@ out = ROOT / "dist" / f"{manifest['name']}-{manifest['version']}.zip"
 out.parent.mkdir(exist_ok=True)
 with ZipFile(out, "w", compression=ZIP_DEFLATED) as bundle:
     for file in files:
-        bundle.write(file, file.relative_to(ROOT))
+        # Fix ZIP timestamps and permissions so every checkout produces the same release.
+        info = ZipInfo(file.relative_to(ROOT).as_posix())
+        info.create_system = 3
+        info.external_attr = 0o100644 << 16
+        bundle.writestr(info, file.read_bytes(), compress_type=ZIP_DEFLATED)
 with ZipFile(out) as bundle:
     assert bundle.testzip() is None
-    assert set(bundle.namelist()) == {str(p.relative_to(ROOT)) for p in files}
+    assert set(bundle.namelist()) == {p.relative_to(ROOT).as_posix() for p in files}
     for file in files:
-        assert bundle.read(str(file.relative_to(ROOT))) == file.read_bytes()
+        assert bundle.read(file.relative_to(ROOT).as_posix()) == file.read_bytes()
 print(f"{out} ({len(skills)} skills, {len(files)} verified files)")
 
-parser = argparse.ArgumentParser(description=__doc__)
-parser.add_argument("--demo-marketplace", action="store_true", help="Also create a repo marketplace using the fictional loopback server.")
-if parser.parse_args().demo_marketplace:
-    catalog = ROOT / "dist" / "demo-marketplace"
-    plugin = catalog / "plugins" / manifest["name"]
-    for source in files:
-        target = plugin / source.relative_to(ROOT)
-        target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(source, target)
+if not args.team_marketplace and not args.demo_marketplace:
+    raise SystemExit(0)
+
+catalog = args.team_marketplace or ROOT / "dist" / "demo-marketplace"
+plugin = catalog / "plugins" / manifest["name"]
+with ZipFile(out) as bundle:
+    bundle.extractall(plugin)
+
+if args.demo_marketplace:
     demo_manifest = json.loads((plugin / "plugin.json").read_text())
     view = demo_manifest["extensions"]["com.openai"]["interface"]
     view["displayName"] = "Gravity Local Demo"
@@ -60,11 +73,23 @@ if parser.parse_args().demo_marketplace:
         "url": "http://127.0.0.1:4317/mcp",
     }
     (plugin / "mcp.json").write_text(json.dumps(demo_mcp, indent=2) + "\n")
-    index = catalog / ".agents" / "plugins" / "marketplace.json"
-    index.parent.mkdir(parents=True, exist_ok=True)
-    entry = {
-        "name": manifest["name"],
-        "source": {"source": "local", "path": "./plugins/" + manifest["name"]},
-    }
-    index.write_text(json.dumps({"name": "gravity-local", "interface": {"displayName": "Gravity local review"}, "plugins": [entry]}, indent=2) + "\n")
-    print(f"Local marketplace for an on-device client: {catalog}")
+else:
+    # Codex CLI 0.173 rejects per-server extensions in a local portable catalog.
+    # It discovers OAuth from this same endpoint's protected-resource challenge.
+    team_mcp = json.loads((plugin / "mcp.json").read_text())
+    del team_mcp["mcpServers"]["gravity"]["extensions"]
+    (plugin / "mcp.json").write_text(json.dumps(team_mcp, indent=2) + "\n")
+
+index = catalog / ".agents" / "plugins" / "marketplace.json"
+index.parent.mkdir(parents=True, exist_ok=True)
+entry = {
+    "name": manifest["name"],
+    "source": {"source": "local", "path": "./plugins/" + manifest["name"]},
+}
+marketplace = {
+    "name": "gravity-local" if args.demo_marketplace else "gravity-team",
+    "interface": {"displayName": "Gravity local review" if args.demo_marketplace else "Gravity team"},
+    "plugins": [entry],
+}
+index.write_text(json.dumps(marketplace, indent=2) + "\n")
+print(f"{marketplace['interface']['displayName']} marketplace: {catalog}")

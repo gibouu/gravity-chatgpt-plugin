@@ -10,6 +10,19 @@ Explore the [interactive demo](https://gibouu.github.io/gravity-chatgpt-plugin/)
 
 Gravity uses its existing HTTPS MCP endpoint and OAuth consent. Users choose which sources to sync in [Gravity](https://app.buildgravity.co/settings#sources). Gmail, calendar, and contacts supply different evidence. A native ChatGPT mail or calendar connection can provide additional context in a conversation when the user asks. It does not grant those permissions to Gravity. LinkedIn connections use an export.
 
+## Install the team plugin
+
+Run these commands with the Codex CLI. The first adds the Gravity team catalog. The second installs the plugin.
+
+```sh
+codex plugin marketplace add gibouu/gravity-chatgpt-plugin --ref marketplace
+codex plugin add gravity-chatgpt-plugin@gravity-team
+```
+
+Restart the ChatGPT desktop app and open a new chat in Codex or Work mode. Choose Gravity, connect your own Gravity account when prompted, and ask “Who should I reconnect with this week?” The team plugin connects to `https://app.buildgravity.co/api/mcp` using OAuth.
+
+Workspace admins who use package uploads can download the [v0.2.0 portable plugin ZIP](https://github.com/gibouu/gravity-chatgpt-plugin/releases/download/v0.2.0/gravity-chatgpt-plugin-0.2.0.zip). [OpenAI marketplace setup](https://developers.openai.com/plugins/build/plugins/)
+
 ## Workflows
 
 | Ask | Skill | Result |
@@ -47,9 +60,11 @@ node --test review/standalone.test.mjs
 python3 scripts/package.py
 ```
 
-The build needs Python 3.9+ and Ruby. It writes a ZIP with the icon, seven skills and the Gravity connection under `dist/`. The interactive panel comes from the Gravity MCP server at run time.
+The build needs Python 3.9+ and Ruby. It writes a ZIP with the icon, seven skills and the Gravity connection under `dist/`. To prepare a release catalog, run `python3 scripts/package.py --team-marketplace dist/team-marketplace` with a fresh output directory. Its `.agents/plugins/marketplace.json` and `plugins/` directory form the full contents of the `marketplace` branch. The interactive panel comes from the Gravity MCP server at run time.
 
-Edit the sales workflows under `skills/` and the panel in `server/network-brief-panel.ts`. The production integration lives in the Gravity service. Service maintainers can copy the panel to `lib/mcp/network-brief-panel.ts` in that checkout and run its tests. To run the SDK integration demo, set `GRAVITY_REPO` to a checkout with those tools and its dependencies installed before starting the demo server. Use `node review/check-mcp.mjs` for the local protocol checks.
+The ChatGPT ZIP declares OpenAI OAuth and dynamic client registration. For the Git catalog, the packager emits the same HTTPS URL in the portable MCP format that Codex CLI 0.173 accepts. Codex discovers OAuth through the server’s protected-resource challenge. Run `python3 scripts/check_marketplace.py` to check the catalog, or add `--github` to check the live branch. The check uses a temporary Codex configuration and a signed-out session.
+
+Edit the sales workflows under `skills/`. The [server contributor guide](server/README.md) covers the brief, mentions, interactive panel and reviewed draft tools. To run the SDK integration demo, set `GRAVITY_REPO` to a service checkout with those tools and its dependencies installed before starting the demo server. Use `node review/check-mcp.mjs` for the local protocol checks.
 
 Open an issue for plugin support. Include the prompt, the result you expected and the result you saw. Use fictional names in examples and screenshots. [Plugin issues](https://github.com/gibouu/gravity-chatgpt-plugin/issues)
 
