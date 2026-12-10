@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "gravity-chatgpt-plugin",
-  "version": "0.3.0",
-  "description": "Start in ChatGPT, find who to reconnect with, and draft a message with professional context you choose.",
+  "version": "0.4.0",
+  "description": "Find people by role and company, review the evidence for a connection, and draft outreach in your own voice.",
   "author": {
     "name": "Gibril Bachouchi",
     "url": "https://buildgravity.co"
@@ -22,7 +22,7 @@
         "displayName": "Gravity",
         "developerName": "Gibril Bachouchi",
         "shortDescription": "Know who to reach next",
-        "longDescription": "Gravity helps sales teams and founders decide who to reach and what to say. Start with a few professional details you already chose to share in the conversation. Connect Gravity when you want to check your saved network, review six months of available relationship history, or compare warm introduction paths. Review and approve the exact text before saving an unsent intro draft.",
+        "longDescription": "Search for people by company and role. Gravity shows the routes in your visible network and additional matches from its prospect board. Select a person to review the evidence, draft a message, or add a watch. First-use setup can review your connected Gravity sources and writing preferences. Choose Gmail, Calendar, or a CRM available in ChatGPT for a bounded contact or writing review in the conversation.",
         "category": "Business & Operations",
         "capabilities": [
           "Interactive",
@@ -33,9 +33,9 @@
         "composerIcon": "./assets/gravity.png",
         "websiteURL": "https://buildgravity.co",
         "defaultPrompt": [
-          "Try Gravity with what I already shared here.",
-          "Who should I reconnect with from the last six months?",
-          "Who in my Gravity circle could make a warm introduction?"
+          "Set up Gravity with my work sources and writing style.",
+          "Find people in sales at Stripe, starting with my network.",
+          "Who should I reconnect with from the last six months?"
         ],
         "supportURL": "https://github.com/gibouu/gravity-chatgpt-plugin/issues",
         "privacyPolicyURL": "https://buildgravity.co/privacy#chatgpt",
@@ -47,7 +47,7 @@
       },
       "publication": {
         "countries": [],
-        "release_notes": "Adds a no-account start in ChatGPT and a private first recommendation from the context you choose. Connecting Gravity enables a six-month reconnect review of stored relationship evidence and an optional 24-month lookback when evidence is sparse. Includes the reach map, person mentions, and reviewed unsent drafts."
+        "release_notes": "Adds a task-first setup, company and role search, selected-person tracking, and evidence-based writing preferences. Users can choose work sources available in ChatGPT for a bounded review in the conversation."
       }
     }
   },
