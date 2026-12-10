@@ -15,7 +15,7 @@ const maxSignals = 3;
 const maxPaths = 4;
 
 type Move = { kind: string; title: string; why: string };
-type BriefOptions = { window?: TrendWindow; person?: string; connected_mail?: boolean };
+type BriefOptions = { window?: TrendWindow; person?: string; connected_mail?: boolean; draft_text?: string };
 type Subject = { personId: string | null; prospectId: string | null };
 type Route = Pick<TrendDoor, "via" | "label" | "who">;
 type Recommendation = { bestDoor: Route | null; move: Move };
@@ -126,11 +126,14 @@ async function connectedMail(ctx: ToolContext, window: TrendWindow): Promise<Con
   };
 }
 
-export async function networkBrief(rawContext: ToolContext, { window = 30, person, connected_mail }: BriefOptions) {
+export async function networkBrief(rawContext: ToolContext, { window = 30, person, connected_mail, draft_text }: BriefOptions) {
   let prospects: ReturnType<ToolContext["prospects"]> | undefined;
   const ctx = withCachedNetwork({ ...rawContext, prospects: () => (prospects ??= rawContext.prospects()) });
 
-  if (connected_mail) return connectedMail(ctx, window);
+  if (draft_text !== undefined && !person) {
+    return { view: "empty" as const, window, note: "Choose a person before reviewing this draft." };
+  }
+  if (connected_mail && draft_text === undefined) return connectedMail(ctx, window);
 
   if (person) {
     try {
@@ -152,6 +155,7 @@ export async function networkBrief(rawContext: ToolContext, { window = 30, perso
           })),
         },
         signals: signals.slice(0, maxSignals).map(safeSignal),
+        ...(draft_text === undefined ? {} : { draftText: draft_text }),
       };
     } catch (error) {
       if (error instanceof SeveralMatches) return { view: "choices" as const, window, people: error.people };
@@ -247,11 +251,13 @@ export function registerNetworkBrief(server: McpServer, ctx: ToolContext) {
     "network_brief",
     {
       title: "Gravity Network Brief",
-      description: "Review changes in your Gravity network and dated news about people you already watch. Set connected_mail to see people verified from your own connected mailbox. When you supply a person, compare the relationship on each leg of their visible routes. Read-only.",
+      description: "Review changes in your Gravity network and dated news about people you already watch. Set connected_mail to see people verified from your own connected mailbox. Supply person and optionally draft_text to open an editable review of that exact text in the person's panel. This tool never saves or sends a draft. Read-only.",
       inputSchema: {
         window: z.union([z.literal(7), z.literal(30), z.literal(90)]).optional().describe("Days to review. Defaults to 30."),
         person: z.string().trim().min(1).max(300).optional().describe("Optional person ID, name or LinkedIn URL for relationship routes."),
         connected_mail: z.boolean().optional().describe("Show the status and verified people from your own connected email account."),
+        draft_text: z.string().max(4000).refine((value) => value.trim().length > 0, "Enter draft text to review.").optional()
+          .describe("Exact user-provided draft text to prefill after resolving person. Preserve whitespace, line breaks and punctuation. Does not save."),
       },
       annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
       _meta: {
