@@ -46,7 +46,8 @@ async function readBrief(input) {
 function recordRead(nextArgs, data) {
   args = nextArgs;
   result = data;
-  route = $('provider').value + '/' + (data?.structuredContent?.view || 'error') + '/' + (args.person || 'network') + '/' + (args.window || 30);
+  const subject = args.explore ? ['explore',args.company,args.role,args.band,args.offset].filter(Boolean).map(encodeURIComponent).join('/') : args.person || 'network';
+  route = $('provider').value + '/' + (data?.structuredContent?.view || 'error') + '/' + subject + '/' + (args.window || 30);
 }
 const pending = new Map();
 
@@ -200,7 +201,16 @@ function attachNotes() {
     save(); toggleReview(true); noteList(id); pins();
   });
 }
+function setDisplayMode(mode) {
+  document.body.classList.toggle('expanded-map', mode === 'fullscreen');
+  $('restore-inline').hidden = mode !== 'fullscreen';
+}
+$('restore-inline').onclick = () => {
+  setDisplayMode('inline');
+  send({method:'ui/notifications/host-context-changed',params:{displayMode:'inline'}});
+};
 function mount(snapshot = '') {
+  setDisplayMode('inline');
   generation++;
   for (const timer of pending.values()) clearTimeout(timer);
   pending.clear();
@@ -239,7 +249,12 @@ window.addEventListener('message', async e => {
   if (!msg || msg.jsonrpc !== '2.0') return;
   const reply = payload => send({ id: msg.id, result: payload });
   if (msg.method === 'ui/initialize') {
-    reply({ protocolVersion: msg.params?.protocolVersion || '2026-01-26', hostInfo: { name: 'Gravity local review', version: '1.0.0' }, hostCapabilities: { serverTools: {}, openLinks: {}, message: {} }, hostContext: { theme: 'light' } });
+    reply({ protocolVersion: msg.params?.protocolVersion || '2026-01-26', hostInfo: { name: 'Gravity local review', version: '1.0.0' }, hostCapabilities: { serverTools: {}, openLinks: {}, message: {} }, hostContext: { theme: 'light', availableDisplayModes:['inline','fullscreen'], displayMode:'inline' } });
+  } else if (msg.method === 'ui/request-display-mode') {
+    const mode = msg.params?.mode === 'fullscreen' ? 'fullscreen' : 'inline';
+    setDisplayMode(mode);
+    reply({mode});
+    send({method:'ui/notifications/host-context-changed',params:{displayMode:mode}});
   } else if (msg.method === 'ui/notifications/initialized') {
     const ticket = generation;
     send({method:'ui/notifications/tool-input',params:{arguments:args}});

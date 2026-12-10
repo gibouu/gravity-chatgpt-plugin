@@ -27,3 +27,7 @@ output:not(:empty) {display:block;margin:8px 20px;color:#5a4b40}
 .film iframe {height:100dvh}
 [hidden] {display:none!important}
 @media(max-width:660px){main:has(#conversation:not([hidden])){display:block}#conversation{border:0;border-bottom:1px solid #e6e5e1}#request{margin:10px 0 12px auto}.preview-tools{padding-inline:12px}}
+
+body.expanded-map main {display:block;max-width:none}
+body.expanded-map #conversation {display:none}
+body.expanded-map .preview-tools {display:flex}

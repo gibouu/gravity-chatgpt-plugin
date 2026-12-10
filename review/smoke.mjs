@@ -20,6 +20,23 @@ try {
   const see = async (selector, matcher) => {
     await selector.filter({ hasText: matcher }).first().waitFor();
   };
+  async function exploreMap(view) {
+    await view.getByRole('button',{name:'Explore network'}).click();
+    const groups = view.getByRole('combobox',{name:'Company or team'});
+    const companies = groups.locator('optgroup[label="Companies"] option');
+    const roles = groups.locator('optgroup[label="Roles"] option');
+    await roles.first().waitFor({state:'attached'});
+    const group = await companies.first().getAttribute('value');
+    const role = await roles.first().getAttribute('value');
+    const tiles = view.locator('.contact-tile');
+    await groups.selectOption(group);
+    await tiles.first().waitFor();
+    await view.locator('select[aria-label="Company or team"] option:checked').filter({hasText:JSON.parse(group)[1]}).waitFor({state:'attached'});
+    await groups.selectOption(role);
+    await view.locator('select[aria-label="Company or team"] option:checked').filter({hasText:JSON.parse(role)[1]}).waitFor({state:'attached'});
+    await tiles.first().waitFor();
+    assert.equal(await view.locator('.orbit-person').count(),await tiles.count());
+  }
   await page.goto(address);
   await panel.getByRole('heading', {name:'Your reach'}).waitFor();
   assert.equal(await panel.getByRole('searchbox').count(), 0);
@@ -29,6 +46,9 @@ try {
   await page.locator('#diagnostics summary').click();
   if (await selects('provider').locator('option[value="sandbox"]').count()) {
     await selects('provider').selectOption('sandbox');
+    await selects('close-review').click();
+    await exploreMap(panel);
+    await selects('review-toggle').click();
     await selects('scene').selectOption('person');
     await panel.getByText(/Lena Brandt/).first().waitFor({timeout:30000});
     await panel.getByRole('button', {name:'Draft intro ask'}).click();
@@ -49,6 +69,39 @@ try {
     strength:node.dataset.strength,
     color:getComputedStyle(node).backgroundColor,
   }));
+  async function checkMapNavigation(viewWidth) {
+    await page.setViewportSize({width:viewWidth,height:850});
+    const viewport = panel.locator('.map-viewport');
+    const world = panel.locator('.map-world');
+    const size = () => world.evaluate(node => node.getBoundingClientRect().width);
+    const original = await size();
+    await panel.getByRole('button',{name:'Zoom in'}).click();
+    assert.ok(await size() > original,'Zoom in enlarges the map');
+    await panel.getByRole('button',{name:'Zoom out'}).click();
+    await panel.getByRole('button',{name:'Reset map'}).click();
+    assert.ok(Math.abs(await size() - original) < 1,'Reset restores default scale');
+    await panel.getByRole('button',{name:'Zoom in'}).click();
+    await panel.getByRole('button',{name:'Zoom in'}).click();
+    const node = map.getByRole('button',{name:/Casey Vale/});
+    await node.scrollIntoViewIfNeeded();
+    const center = await node.boundingBox();
+    const scroll = () => viewport.evaluate(el => ({left:el.scrollLeft,top:el.scrollTop,max:el.scrollWidth-el.clientWidth}));
+    const before = await scroll();
+    const offset = before.left > before.max/2 ? 48 : -48;
+    const x = center.x + center.width/2;
+    const y = center.y + center.height/2;
+    await page.mouse.move(x,y);
+    await page.mouse.down();
+    await page.mouse.move(x + offset,y + 5,{steps:8});
+    await page.mouse.up();
+    const after = await scroll();
+    assert.ok(Math.abs(after.left-before.left)>10,'Dragged contact must pan the map');
+    assert.equal(await panel.locator('dialog[open]').count(),0,'Dragging cannot open a contact');
+    await panel.getByRole('button',{name:'Reset map'}).click();
+    await node.click();
+    await panel.getByRole('dialog',{name:'Casey Vale'}).getByRole('heading',{name:'Casey Vale'}).waitFor();
+    await page.keyboard.press('Escape');
+  }
   const samples = [
     {name:'Casey Vale',strength:'good'},
     {name:'Simon Park',strength:'strong'},
@@ -81,6 +134,8 @@ try {
     });
     assert.ok(distances.strong < distances.good, width + 'px map should place Strong inside Good');
   }
+  for (const width of [375,1152]) await checkMapNavigation(width);
+  console.log('PASS map zoom, reset, pointer drag and subsequent contact activation');
   console.log('PASS white cards, consistent relationship stamps and strength-based map distance');
   await map.getByRole('button',{name:/Casey Vale/}).click();
   const dialog = panel.getByRole('dialog',{name:'Casey Vale'});
@@ -135,7 +190,7 @@ try {
   await page.reload();
   await page.locator('iframe[data-ready="true"]').waitFor();
   await selects('review-toggle').click();
-  await see(panel.locator('body'), 'People to review');
+  await panel.getByRole('heading',{name:'Your reach'}).waitFor();
   await selects('history').selectOption(saved.screen);
   await see(panel.locator('body'), 'Rowan Gray');
   assert.equal(await page.getByLabel('Review note').last().inputValue(), saved.text);
@@ -167,15 +222,28 @@ try {
   await colorsPage.goto(address);
   const colorsPanel = colorsPage.frameLocator('iframe');
   await colorsPanel.getByRole('heading',{name:'Your reach'}).waitFor();
-  await colorsPage.locator('iframe').evaluate((element,expected) => {
-    const people = expected.map(([strength],index) => ({
+  await exploreMap(colorsPanel);
+  console.log('PASS explorer opens and applies server-backed company and role scopes');
+  await colorsPage.reload();
+  await colorsPanel.getByRole('heading',{name:'Your reach'}).waitFor();
+  const renderContacts = async includeGroups => colorsPage.locator('iframe').evaluate((element,{categories,includeGroups}) => {
+    const groups = [{company:'Northline'},{company:'Northline Studio',team:'Client services'},
+      {company:'Paper Kite'},{company:'Northline Studio',department:'Research'}];
+    const people = categories.map(([strength],index) => ({
       personId:'qa-' + strength, name:'Sample ' + strength, direction:index%2 ? 'warmer' : 'cooling',
       route:strength === 'unknown' ? null : {kind:'direct',label:strength}, signals:[],
       move:{kind:'review_route',title:'Review relationship',why:'Test fixture.'},
+      ...(includeGroups ? groups[index] : {}),
     }));
     element.contentWindow.postMessage({jsonrpc:'2.0',method:'ui/notifications/tool-result',
       params:{structuredContent:{view:'brief',window:30,people,notices:[]}}},location.origin);
-  },categories);
+  },{categories,includeGroups});
+  await renderContacts(false);
+  await colorsPanel.getByRole('button',{name:'Open Sample unknown'}).waitFor();
+  const groups = colorsPanel.getByRole('combobox',{name:'Company or team'});
+  assert.equal(await groups.isVisible(),false);
+  await renderContacts(true);
+  await groups.waitFor();
   for (const [strength,label,color] of categories) {
     const tile = colorsPanel.getByRole('button',{name:'Open Sample ' + strength});
     assert.equal(await tile.locator('.strength-label').innerText(),label);
@@ -186,6 +254,44 @@ try {
     assert.deepEqual(await readStamp(mapStamp),cardStamp);
   }
   assert.equal(await colorsPanel.locator('.connections path').count(),3);
+  const relationship = colorsPanel.getByRole('group',{name:'Relationship',exact:true});
+  async function selectRelationship(label) {
+    const button = relationship.getByRole('button',{name:label,exact:true});
+    await button.click();
+    assert.equal(await button.getAttribute('aria-pressed'),'true');
+  }
+  async function verifySelection(expected) {
+    const strengths = selector => colorsPanel.locator(selector).evaluateAll(nodes => nodes.map(node => node.dataset.strength).sort());
+    assert.deepEqual(await strengths('.orbit-person'),[...expected].sort());
+    assert.deepEqual(await strengths('.contact-tile .sketch'),[...expected].sort());
+  }
+  const allGroup = await groups.inputValue();
+  async function filterGroup(label) {
+    const option = groups.getByRole('option',{name:new RegExp(label)});
+    assert.equal(await option.count(),1);
+    await groups.selectOption(await option.getAttribute('value'));
+  }
+  for (const width of [375,1152]) {
+    await colorsPage.setViewportSize({width,height:850});
+    for (const [label,expected] of [['Warm',['strong','good']],['Cool',['light']],['Unknown',['unknown']]]) {
+      await selectRelationship(label);
+      await verifySelection(expected);
+    }
+    await selectRelationship('All');
+    await filterGroup('Northline Studio');
+    await verifySelection(['good','light']);
+    await selectRelationship('Warm');
+    await verifySelection(['good']);
+    await selectRelationship('All');
+    await filterGroup('Client services');
+    await verifySelection(['light']);
+    await filterGroup('Research');
+    await verifySelection(['good']);
+    await groups.selectOption(allGroup);
+    await verifySelection(['strong','good','light','unknown']);
+    assert.equal(await colorsPanel.locator('html').evaluate(el => el.scrollWidth > el.clientWidth),false);
+  }
+  console.log('PASS combined relationship and organization filters at phone and desktop widths');
   await colorsPage.close();
   console.log('PASS all four relationship labels and exact map and card colors');
   assert.deepEqual(errors, []);

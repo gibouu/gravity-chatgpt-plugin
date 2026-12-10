@@ -7,6 +7,8 @@ description: Use Gravity to review your watched people and relationship changes,
 
 Use this for requests like “Who should I reach out to this week?” or “What changed for people I’m watching?” Use the authenticated Gravity account’s existing watchlist. A brief is a snapshot. Only describe ongoing alerts if the user has set one up separately.
 
+When the user wants to explore or map their network, use `network_brief` with `explore: true` if the connected tool supports it. Pass a named employer as `company`, a job family or title as `role`, and a requested relationship group as `band`. Warm includes strong and good ties. Cool means light. Unknown stays separate. A company or role filter applies to all visible matches, including later pages. Use the returned next offset to show more when requested. A role group comes from a recorded title and may differ from the person's actual team.
+
 Use chat to interpret the brief, ask questions, resolve names, report empty results, and draft public posts. Keep the panel for the reach map, contact evidence, and explicit review actions. A warmer relationship is evidence of activity. Verify buyer fit separately from role, company, need, and the user’s offer.
 
 1. Use 7 days for “this week,” the requested supported window (7, 30, or 90 days), or the 30-day default. Say which window you used. With authorized Gravity access, resolve a named person with `who_knows` and use their exact returned ID when needed. If matches are ambiguous, ask for their company or role.

@@ -46,13 +46,30 @@ h3 { font-size:18px; letter-spacing:-.038em; line-height:1.2; }
 .status:empty,[hidden] { display:none!important; }
 .status[data-error=true],.intro-draft [data-error=true] { color:var(--warn); }
 
-.reach-map { display:grid; grid-template-columns:minmax(115px, .72fr) minmax(0, 1.28fr); align-items:center; padding:12px clamp(14px,3vw,27px); border:1px solid var(--line); border-radius:18px 21px 17px 20px; overflow:hidden; background-color:#fafaf7; background-image:radial-gradient(#85877938 .65px,transparent .85px); background-size:12px 12px; }
-.reach-map h2 { font:italic 500 clamp(24px,4vw,34px)/1.12 "Baskervville",Georgia,serif; letter-spacing:-.055em; margin-bottom:9px; }
-.map-key { display:flex; align-items:center; gap:8px; margin-top:3px; color:var(--muted); font-size:13px; }
-.map-key i { width:17px; border-top:2px solid #777b77; transform:rotate(-7deg); }
-.map-key[data-route=intro] i { border-top-style:dashed; }
-.map-missing { margin-top:7px; font-size:12px; color:var(--muted); }
-.orbits { position:relative; width:100%; max-width:410px; justify-self:center; }
+.reach-map { margin-top:12px; }
+.map-heading,.map-toolbar,.map-actions { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.map-heading { margin:10px 0 12px; }
+.map-heading h1 { margin:0 auto 0 0; font:italic 500 clamp(30px,4vw,41px)/1.12 "Baskervville",Georgia,serif; letter-spacing:-.055em; }
+.map-toolbar { margin-bottom:8px; }
+.map-tabs { display:inline-flex; align-items:center; gap:2px; padding:3px; background:#f4f3f1; border-radius:10px; }
+.map-tab { border:1px solid transparent; border-radius:8px; background:transparent; min-height:32px; padding:4px 9px; color:var(--muted); font-size:13px; font-weight:600; }
+.map-tab[aria-pressed=true] { background:white; color:var(--ink); box-shadow:0 1px 3px #20191820; }
+.map-tab[data-band=warm][aria-pressed=true] { color:#693043; border-color:#e4c0c8; }
+.map-tab[data-band=cool][aria-pressed=true] { color:#244368; border-color:#c0d9ea; }
+.map-plot { position:relative; }
+.map-actions { position:absolute; bottom:8px; right:8px; gap:2px; background:white; border-radius:10px; padding:2px; box-shadow:0 1px 5px #17191e15; flex-wrap:nowrap; }
+.map-icon,.map-select,.map-link { border:1px solid var(--line); border-radius:9px; background:white; min-height:36px; }
+.map-link,.map-select { padding:4px 9px; font-size:13px; }
+.map-select { min-width:0; max-width:min(190px,100%); font:inherit; font-size:13px; cursor:pointer; }
+#expand-map,.map-icon { width:36px; font-size:18px; line-height:1; }
+.map-icon:disabled { opacity:.38; }
+.map-icon:hover:enabled,.map-link:hover:enabled { background:var(--surface); }
+.map-viewport { height:clamp(230px,35vh,350px); overflow:auto; position:relative; isolation:isolate; cursor:grab; overscroll-behavior:contain; touch-action:pan-x pan-y; border:1px solid var(--line); border-radius:18px 21px 17px 20px; background-color:#fafaf7; background-image:radial-gradient(#85877938 .65px,transparent .85px); background-size:12px 12px; scrollbar-width:thin; }
+.map-viewport[data-dragging=true],.map-viewport[data-dragging=true] * { cursor:grabbing; }
+.map-space { position:relative; overflow:clip; min-width:100%; min-height:100%; user-select:none; }
+.orbits { position:absolute; transform-origin:0 0; }
+.people-grid { margin-top:14px; }
+.map-pages { margin-top:8px; display:flex; align-items:center; justify-content:space-between; gap:8px; }
 .connections { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
 .connections path { fill:none; stroke:#888c84; stroke-width:1.4; stroke-linecap:round; vector-effect:non-scaling-stroke; }
 .connections path[data-route=intro] { stroke-dasharray:3 5; }
@@ -63,15 +80,13 @@ h3 { font-size:18px; letter-spacing:-.038em; line-height:1.2; }
 .sketch:after { position:absolute; content:""; inset:2px -2px -1px 1px; border:1px solid currentColor; opacity:.35; border-radius:52% 44% 57% 41% / 52% 58% 45% 45%; transform:rotate(-8deg); z-index:-1; pointer-events:none; }
 .orbit-person .sketch { height:32px; width:33px; font:italic 600 12px Georgia,serif; }
 .orbit-person[data-route=intro] .sketch { border-style:dashed; }
-.stamp-name { position:absolute; top:calc(50% + 17px); width:68px; text-align:center; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; color:#444743; background:#fafaf7; font-size:10px; line-height:1.1; }
+.stamp-name { position:absolute; top:calc(50% + 17px); width:68px; text-align:center; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; color:#444743; background:#fafaf7; font-size:11px; line-height:1.1; }
 .orbit-person:hover .sketch,.orbit-person:focus-visible .sketch { transform:rotate(-5deg) scale(1.12); }
 .sketch[data-strength=strong] { --stamp:#943449; --stamp-ink:#fff7f3; border-color:#742637; }
 .sketch[data-strength=good] { --stamp:#eaa4ac; --stamp-ink:#55272c; }
 .sketch[data-strength=light] { --stamp:#c9dff4; --stamp-ink:#29445c; }
 .sketch[data-strength=unknown] { --stamp:#365d91; --stamp-ink:#f5f9ff; border-color:#294a71; }
-.map-hint { margin:7px 0 11px; color:var(--muted); font-size:12px; }
 
-.section-heading { display:flex; justify-content:space-between; align-items:baseline; gap:8px; margin:23px 0 12px; }
 .count,.sub,.reason,.evidence,.notice { color:var(--muted); font-size:13px; overflow-wrap:anywhere; }
 .people-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(295px,100%),1fr)); gap:12px; align-items:start; }
 .card { min-width:0; padding:18px; border:1px solid var(--line); border-radius:14px 16px 15px 13px; background:white; box-shadow:0 2px 3px #10131706; overflow-wrap:anywhere; }
@@ -140,11 +155,10 @@ h3 { font-size:18px; letter-spacing:-.038em; line-height:1.2; }
 @media(max-width:530px) {
   main { padding:10px 13px 20px; }
   h1 { margin-top:12px; }
-  .reach-map { grid-template-columns:1fr; padding:12px 14px; }
-  .reach-map section { display:flex; align-items:baseline; flex-wrap:wrap; gap:4px 12px; }
-  .map-hint { order:1; flex-basis:100%; margin:0; }
-  .reach-map h2 { flex:1 0 auto; margin:0; white-space:nowrap; }
-  .orbits { max-width:330px; }
+  .map-viewport { height:245px; }
+  .map-toolbar { gap:5px; }
+  .map-select { max-width:min(147px,100%); }
+  .map-icon { width:34px; min-height:36px; }
   .card { padding:14px; }
   .controls { gap:3px; }
 }
@@ -154,7 +168,6 @@ h3 { font-size:18px; letter-spacing:-.038em; line-height:1.2; }
 <main id="gravity">
   <header>
     <p class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.9 1.4L15.6 2.0L17.2 3.0L18.5 4.2L19.6 5.6L20.5 7.1L21.0 8.7L21.2 10.4L21.1 12.0L20.8 13.6L20.2 15.0L19.4 16.3L18.4 17.3L17.2 18.2L15.9 18.8L14.6 19.2L13.3 19.4L12.0 19.3L10.8 18.9L9.7 18.4L8.7 17.8L7.9 16.9L7.2 16.0L6.8 15.0L6.5 14.0L6.5 13.0M20.3 18.9L18.8 20.1L17.2 21.0L15.5 21.6L13.7 21.8L12.0 21.8L10.3 21.4L8.8 20.8L7.4 19.9L6.3 18.8L5.3 17.6L4.6 16.3L4.2 14.8L4.0 13.4L4.1 12.0L4.4 10.7L5.0 9.4L5.7 8.4L6.6 7.5L7.6 6.8L8.7 6.2L9.8 6.0L10.9 5.9L12.0 6.0L13.0 6.3L13.9 6.7M1.9 15.7L1.6 13.8L1.6 12.0L2.0 10.2L2.6 8.6L3.5 7.1L4.7 5.9L6.0 4.8L7.4 4.1L8.9 3.6L10.5 3.4L12.0 3.5L13.4 3.8L14.8 4.4L15.9 5.2L16.9 6.1L17.7 7.2L18.3 8.4L18.6 9.6L18.7 10.8L18.6 12.0L18.3 13.1L17.8 14.1L17.2 15.0L16.4 15.7L15.6 16.3" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="3.5" fill="currentColor"/></svg>Gravity</p>
-    <h1>Network brief</h1>
   </header>
   <div class="controls">
     <button class="secondary" type="button" id="back" hidden>Back to network</button>
@@ -179,9 +192,17 @@ const embedded = parentWindow !== window;
 let hostOrigin = "*";
 let nextId = 1;
 let ready = false;
+let canReadTools = false;
+let canExpand = false;
+let disposeMap;
+let mapFilters = {warmth:"all",org:""};
+let explorerBase;
+let baseGroups = new Map();
 let current;
 let currentArgs = { window: 30 };
 let lastArgs = currentArgs;
+let retryFilters;
+let returnNetworkArgs;
 let returnToEmail = false;
 let pendingMailReturn = false;
 function resumeMail() {
@@ -282,6 +303,9 @@ function applyHostContext(context) {
   if (!context) return;
   if (context.theme === "dark" || context.theme === "light") document.documentElement.dataset.theme = context.theme;
   if (typeof context.displayMode === "string") document.documentElement.dataset.display = context.displayMode;
+  if (Array.isArray(context.availableDisplayModes)) canExpand = context.availableDisplayModes.includes("fullscreen");
+  const expand = byId("expand-map");
+  if (expand) expand.hidden = !canExpand || document.documentElement.dataset.display === "fullscreen";
   const deepLink = context["openai/deepLink"]?.url;
   if (typeof deepLink === "string" && /^\/person\?id=/.test(deepLink)) {
     const person = new URL(deepLink, "https://gravity.internal").searchParams.get("id");
@@ -310,6 +334,15 @@ window.addEventListener("message", (event) => {
     currentArgs = { window: [7, 30, 90].includes(args.window) ? args.window : 30 };
     if (typeof args.person === "string" && args.person) currentArgs.person = args.person;
     else if (args.connected_mail === true) currentArgs.connected_mail = true;
+    else if (args.explore === true) {
+      currentArgs.explore = true;
+      for (const key of ["company","role","band"]) if (typeof args[key] === "string") currentArgs[key] = args[key];
+    }
+    mapFilters = {warmth:"all",org:""};
+    returnNetworkArgs = null;
+    retryFilters = null;
+    explorerBase = null;
+    baseGroups.clear();
     returnToEmail = false;
     lastArgs = currentArgs;
     syncControls();
@@ -327,6 +360,7 @@ window.addEventListener("message", (event) => {
     clearTimeout(initialTimer);
     send({ id: message.id, result: {} });
     disposed = true;
+    disposeMap?.();
     closeContact();
     for (const entry of requests.values()) entry.reject(new Error("Panel closed"));
     requests.clear();
@@ -353,6 +387,23 @@ function acceptResult(result) {
     return;
   }
   byId("gravity").hidden = false;
+  if (data.explore === true) {
+    if (!explorerBase) {
+      explorerBase = {explore:true,window:data.window};
+      for (const key of ["company","role","band"]) {
+        const value = currentArgs[key] || data.scope?.[key];
+        if (value) explorerBase[key] = value;
+      }
+      mapFilters = {warmth:explorerBase.band || "all",org:""};
+    }
+    currentArgs = {...explorerBase,...currentArgs,explore:true};
+    delete currentArgs.offset;
+    lastArgs = currentArgs;
+  } else if (data.view !== "person" || !returnNetworkArgs) {
+    explorerBase = null;
+    baseGroups.clear();
+    mapFilters = {warmth:"all",org:""};
+  }
   current = data;
   if ([7, 30, 90].includes(data.window)) currentArgs = { ...currentArgs, window: data.window };
   if (data.view === "connected_mail") {
@@ -364,7 +415,7 @@ function acceptResult(result) {
   setStatus("");
 }
 
-async function load(args) {
+async function load(args,filterSelection) {
   if (!ready) return;
   closeContact();
   pendingMailReturn = false;
@@ -372,7 +423,9 @@ async function load(args) {
   ignoreInitialResult = true;
   clearTimeout(initialTimer);
   if (activeRequest !== null) stopRequest(activeRequest);
+  if (args.person && current?.view === "brief") returnNetworkArgs = {...currentArgs};
   lastArgs = args;
+  retryFilters = filterSelection;
   setStatus("Loading Gravity…");
   setLoading(true);
   const read = request("tools/call", { name: "network_brief", arguments: args });
@@ -382,6 +435,23 @@ async function load(args) {
     if (disposed || activeRequest !== read.id) return;
     activeRequest = null;
     setLoading(false);
+    if (args.explore) {
+      const data = result?.structuredContent;
+      if (result?.isError || data?.view !== "brief" || !data.explore || !Array.isArray(data.people)) {
+        return showError("The network could not be loaded. Retry to keep exploring.");
+      }
+      if (Number.isInteger(args.offset) && args.offset > 0 && current?.explore) {
+        const seen = new Set(current.people.map(p => p.personId || p.prospectId));
+        const fresh = data.people.filter(p => {
+          const id = p.personId || p.prospectId;
+          if (!id || seen.has(id)) return false;
+          seen.add(id);
+          return true;
+        });
+        data.people = [...current.people,...fresh];
+      }
+    }
+    if (filterSelection) mapFilters = filterSelection;
     currentArgs = args;
     returnToEmail = fromEmail;
     syncControls();
@@ -533,7 +603,11 @@ function renderRow(person) {
   head.append(makeStamp(person.name, person.route?.label, "card-stamp"), identity);
   tile.append(head);
   tile.append(text("span", connectionLabel(person.route?.label), "strength-label"));
-  if (person.reason) tile.append(text("span", person.reason, "reason"));
+  const reason = (person.reason || "").trim();
+  const redundant = /(?:^|\s)Now (strong|good|light|unknown)\.?$/i.exec(reason);
+  const evidence = redundant && redundant[1].toLowerCase() === person.route?.label
+    ? reason.slice(0,redundant.index).trim() : reason;
+  if (evidence) tile.append(text("span", evidence, "reason"));
   return tile;
 }
 
@@ -822,69 +896,317 @@ function renderPerson(result, target = content, selectedStrength) {
 }
 
 
-function renderReachMap(people) {
-  if (!people.length) return;
-  const widget = text("div", null, "reach-map");
-  const orbits = text("div", null, "orbits");
-  orbits.setAttribute("role", "group");
-  orbits.setAttribute("aria-label", "Network distance. Choose a person to see the path.");
+// Keep a compact six-person drawing. Larger networks use rings with enough
+// space for each name and its hit target, from the strongest ties outward.
+function mapPositions(people) {
+  const order = ["strong", "good", "light", "unknown"];
+  const point = (person, strength, radius, angle) => ({
+    person, strength, dx:radius * Math.cos(angle), dy:radius * Math.sin(angle)
+  });
+  if (people.length <= 8) {
+    const points = people.map((person, i) => {
+      const strength = reachStrength(person.route?.label);
+      return point(person, strength, reachRadii[strength], (i/people.length*2 - .83)*Math.PI);
+    });
+    let spacing = 1;
+    for (let i = 0; i < points.length; i++) {
+      for (const other of points.slice(i + 1)) {
+        spacing = Math.max(spacing, Math.min(78/Math.abs(points[i].dx-other.dx), 67/Math.abs(points[i].dy-other.dy)));
+      }
+    }
+    return points.map(p => ({...p, dx:p.dx*spacing, dy:p.dy*spacing}));
+  }
+  const points = [];
+  let lastRadius = 0;
+  for (const strength of order) {
+    const band = people.filter(p => reachStrength(p.route?.label) === strength);
+    let start = 0;
+    while (start < band.length) {
+      const radius = Math.max(reachRadii[strength],lastRadius + 104);
+      const capacity = Math.floor(Math.PI / Math.asin(52/radius));
+      const batch = band.slice(start,start + capacity);
+      batch.forEach((person, i) => {
+        points.push(point(person,strength,radius,(i/batch.length*2 - .83 + start*.013)*Math.PI));
+      });
+      start += batch.length;
+      lastRadius = radius;
+    }
+  }
+  return points;
+}
+
+function drawMap(viewport, people, controls) {
+  const points = mapPositions(people);
+  const width = Math.max(200, 2 * points.reduce((r, p) => Math.max(r, Math.abs(p.dx) + 40), 0));
+  const height = Math.max(150, 2 * points.reduce((r, p) => Math.max(r, Math.abs(p.dy) + 40), 0));
+  if (people.length <= 8) viewport.style.height = Math.min(390,Math.max(235,height+18)) + "px";
+  const space = text("div", null, "map-space");
+  const world = text("div", null, "orbits map-world");
+  world.setAttribute("role", "group");
+  world.setAttribute("aria-label", "Network distance. Choose a person to see the path.");
+  world.style.width = width + "px";
+  world.style.height = height + "px";
   const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   svg.setAttribute("class", "connections");
   svg.setAttribute("aria-hidden", "true");
-  orbits.append(svg, text("span", "You", "orbit-self"));
-  const key = text("section");
-  key.append(text("h2", "Your reach"), text("p", "Closer means a stronger tie.", "map-hint"));
-  for (const kind of ["direct", "intro"]) {
-    const count = people.filter((person) => person.route?.kind === kind).length;
-    if (!count) continue;
-    const legend = text("p", null, "map-key");
-    legend.dataset.route = kind;
-    legend.append(text("i"), count + (kind === "direct" ? " direct" : " via an intro"));
-    key.append(legend);
-  }
-  const width = 340;
-  const points = people.map((person, index) => {
-    const strength = reachStrength(person.route?.label);
-    const radius = reachRadii[strength];
-    const angle = (index * 360 / people.length - 150) * Math.PI / 180;
-    return {person, strength, dx:radius * Math.cos(angle), dy:radius * Math.sin(angle)};
-  });
-  // Fit the height to the actual contacts while leaving room for names and focus rings.
-  const height = 2 * (Math.max(45, ...points.map(point => Math.abs(point.dy))) + 38);
-  orbits.style.aspectRatio = width + " / " + height;
   svg.setAttribute("viewBox", "0 0 " + width + " " + height);
-  points.forEach(({person, strength, dx, dy}) => {
+  world.append(svg,text("span","You","orbit-self"));
+  points.forEach(({person,strength,dx,dy}) => {
     const x = width / 2 + dx;
     const y = height / 2 + dy;
     if (person.route) {
-      const path = document.createElementNS(svg.namespaceURI, "path");
+      const path = document.createElementNS(svg.namespaceURI,"path");
       const bendX = width / 2 + dx * .5 - dy * .09;
       const bendY = height / 2 + dy * .5 + dx * .09;
-      path.setAttribute("d", "M" + width / 2 + " " + height / 2 + " Q" + bendX + " " + bendY + " " + x + " " + y);
+      path.setAttribute("d", "M" + width/2 + " " + height/2 + " Q" + bendX + " " + bendY + " " + x + " " + y);
       path.dataset.route = person.route.kind;
       svg.append(path);
     }
-    const node = button("", (event) => openContact(person, event.currentTarget), "orbit-person");
-    node.setAttribute("aria-haspopup", "dialog");
-    const stamp = makeStamp(person.name, strength, "");
+    const node = button("",event => openContact(person,event.currentTarget),"orbit-person");
+    node.setAttribute("aria-haspopup","dialog");
     const name = person.name.trim();
-    const shortName = Array.from(name).length <= 14 ? name : name.split(/\s+/u)[0];
-    const caption = text("span", shortName, "stamp-name");
-    caption.setAttribute("aria-hidden", "true");
-    node.append(stamp, caption);
-    node.style.left = x / width * 100 + "%";
-    node.style.top = y / height * 100 + "%";
+    const short = Array.from(name).length <= 14 ? name : name.split(/\s+/u)[0];
+    node.append(makeStamp(name,strength,""),text("span",short,"stamp-name"));
+    node.style.left = x + "px";
+    node.style.top = y + "px";
     node.dataset.strength = strength;
     node.dataset.route = person.route?.kind || "unverified";
-    const routeLabel = person.route?.kind === "intro" ? "via " + person.route.who : person.route ? "direct" : "no confirmed path";
-    node.title = person.name + " · " + routeLabel + " · " + connectionLabel(strength).toLowerCase();
-    node.setAttribute("aria-label", node.title + ". View relationship.");
-    orbits.append(node);
+    const via = person.route?.kind === "intro" ? "via " + person.route.who : person.route ? "direct" : "no confirmed path";
+    node.title = name + " · " + via + " · " + connectionLabel(strength).toLowerCase();
+    node.setAttribute("aria-label",node.title + ". View relationship.");
+    world.append(node);
   });
-  const unknown = people.filter(person => !person.route).length;
-  if (unknown) key.append(text("p", unknown + " with no confirmed path in this brief", "map-missing"));
-  widget.append(key, orbits);
-  content.append(widget);
+  space.append(world);
+  viewport.replaceChildren(space);
+
+  let scale = 1;
+  let panX = 0;
+  let panY = 0;
+  let fit = 1;
+  const update = (newScale, reset = false) => {
+    const w = viewport.clientWidth;
+    const h = viewport.clientHeight;
+    if (!w || !h) return;
+    fit = Math.min(1.2,(w-12)/width,(h-12)/height);
+    const x = (viewport.scrollLeft+w/2-panX)/scale;
+    const y = (viewport.scrollTop+h/2-panY)/scale;
+    scale = reset ? fit : Math.max(fit,Math.min(3,newScale));
+    panX = w/2;
+    panY = h/2;
+    space.style.width = (w+width*scale) + "px";
+    space.style.height = (h+height*scale) + "px";
+    world.style.left = panX + "px";
+    world.style.top = panY + "px";
+    world.style.transform = "scale(" + scale + ")";
+    viewport.scrollLeft = (reset ? width/2 : x)*scale + panX-w/2;
+    viewport.scrollTop = (reset ? height/2 : y)*scale + panY-h/2;
+    controls.minus.disabled = scale <= fit+.001;
+    controls.plus.disabled = scale >= 2.999;
+  };
+  controls.plus.onclick = () => update(scale*1.45);
+  controls.minus.onclick = () => update(scale/1.45);
+  controls.reset.onclick = () => update(1,true);
+  viewport.onkeydown = event => {
+    const key = event.key;
+    if (event.target !== viewport || !["ArrowLeft","ArrowRight","ArrowDown","ArrowUp","+","=","-","Home"].includes(key)) return;
+    event.preventDefault();
+    if (key === "Home") return update(1,true);
+    if (key === "+" || key === "=" || key === "-") return update(key === "-" ? scale/1.45 : scale*1.45);
+    viewport.scrollBy(key === "ArrowRight" ? 45 : key === "ArrowLeft" ? -45 : 0,key === "ArrowDown" ? 45 : key === "ArrowUp" ? -45 : 0);
+  };
+  let drag = null;
+  let suppressClick = false;
+  viewport.onpointerdown = event => {
+    suppressClick = false;
+    if (event.pointerType === "touch" || event.button !== 0) return;
+    drag = {id:event.pointerId,x:event.clientX,y:event.clientY,left:viewport.scrollLeft,top:viewport.scrollTop,moved:false};
+  };
+  viewport.onpointermove = event => {
+    if (!drag || drag.id !== event.pointerId) return;
+    if (!event.buttons) { drag = null; return; }
+    const dx = event.clientX-drag.x;
+    const dy = event.clientY-drag.y;
+    if (!drag.moved && Math.hypot(dx,dy) < 5) return;
+    if (!drag.moved) viewport.setPointerCapture(event.pointerId);
+    drag.moved = true;
+    viewport.dataset.dragging = "true";
+    viewport.scrollTo(drag.left-dx,drag.top-dy);
+  };
+  const stop = () => {
+    suppressClick = Boolean(drag?.moved);
+    drag = null;
+    delete viewport.dataset.dragging;
+  };
+  viewport.onpointerup = stop;
+  viewport.onpointercancel = stop;
+  viewport.addEventListener("click",event => {
+    if (suppressClick && event.detail) {
+      event.stopImmediatePropagation();
+      event.preventDefault();
+      suppressClick = false;
+    }
+  },true);
+  update(1,true);
+  if (typeof ResizeObserver === "undefined") {
+    const resize = () => update(1,true);
+    window.addEventListener("resize",resize);
+    return () => window.removeEventListener("resize",resize);
+  }
+  const observer = new ResizeObserver(() => update(1,true));
+  observer.observe(viewport);
+  return () => observer.disconnect();
+}
+
+function renderNetwork(people) {
+  if (!people.length && !current.explore) {
+    content.append(text("p",current.note || "No changes in this period.","empty"));
+  }
+  const widget = text("section",null,"reach-map");
+  const heading = text("div",null,"map-heading");
+  heading.append(text("h1","Your reach"));
+  const expand = button("⤢",async () => {
+    try {
+      const result = await request("ui/request-display-mode",{mode:"fullscreen"}).promise;
+      if (result?.mode === "fullscreen") applyHostContext({displayMode:result.mode});
+      else setStatus("Gravity is open in the current view.");
+    } catch { setStatus("This host could not expand the map.",true); }
+  },"map-link");
+  expand.id = "expand-map";
+  expand.title = "Expand map";
+  expand.setAttribute("aria-label",expand.title);
+  expand.hidden = !canExpand || document.documentElement.dataset.display === "fullscreen";
+  if (canReadTools && current.exploreAvailable === true && !current.explore) {
+    heading.append(button("Explore network",() => load({window:current.window,explore:true}),"map-link"));
+  }
+  heading.append(expand);
+  widget.append(heading);
+  content.prepend(widget);
+  if (!people.length && !current.explore) return;
+
+  const toolbar = text("div",null,"map-toolbar");
+  const pick = (label,options,selected) => {
+    const select = text("select",null,"map-select");
+    select.setAttribute("aria-label",label);
+    for (const [value,name] of options) select.add(new Option(name,value));
+    select.value = selected;
+    toolbar.append(select);
+    return select;
+  };
+  let warmthValue = mapFilters.warmth;
+  const warmth = text("div", null, "map-tabs");
+  warmth.setAttribute("role","group");
+  warmth.setAttribute("aria-label","Relationship");
+  for (const [value,label] of [["all","All"],["warm","Warm"],["cool","Cool"],["unknown","Unknown"]]) {
+    if (value === "unknown" && !current.explore && warmthValue !== value
+      && !people.some(person => reachStrength(person.route?.label) === "unknown")) continue;
+    const tab = button(label,() => changeFilter(value),"map-tab");
+    tab.dataset.band = value;
+    tab.setAttribute("aria-pressed",String(value === warmthValue));
+    warmth.append(tab);
+  }
+  toolbar.append(warmth);
+  const orgs = new Map();
+  for (const person of people) {
+    for (const key of ["company","team","department"]) {
+      const name = person[key];
+      if (typeof name !== "string" || !name.trim()) continue;
+      orgs.set(JSON.stringify([key,name.trim()]),name.trim());
+    }
+  }
+  if (current.explore) {
+    orgs.clear();
+    for (const [field, values] of [["company",current.facets?.companies],["role",current.facets?.roles]]) {
+      for (const value of values || []) {
+        if (typeof value === "string" && value.trim()) baseGroups.set(JSON.stringify([field,value]),value);
+      }
+    }
+    for (const [key,value] of baseGroups) orgs.set(key,value);
+  }
+  let org;
+  if (orgs.size) {
+    const scopeLabel = current.explore ? [explorerBase.company,explorerBase.role].filter(Boolean).join(" · ") : "";
+    org = pick("Company or team",[["",scopeLabel || "All groups"]],"");
+    for (const key of ["company","team","department","role"]) {
+      const group = document.createElement("optgroup");
+      group.label = {company:"Companies",team:"Teams",department:"Departments",role:"Roles"}[key];
+      for (const [id,name] of [...orgs].sort((a,b)=>a[1].localeCompare(b[1]))) {
+        if (JSON.parse(id)[0] === key) group.append(new Option(name,id));
+      }
+      if (group.childElementCount) org.append(group);
+    }
+    if (orgs.has(mapFilters.org)) org.value = mapFilters.org;
+    else mapFilters.org = "";
+  } else mapFilters.org = "";
+
+  const actions = text("div",null,"map-actions");
+  const icon = (name,glyph) => {
+    const control = text("button",glyph,"map-icon");
+    control.type = "button";
+    control.title = name;
+    control.setAttribute("aria-label",name);
+    actions.append(control);
+    return control;
+  };
+  const controls = {minus:icon("Zoom out","−"),plus:icon("Zoom in","+"),reset:icon("Reset map","↺")};
+  widget.append(toolbar);
+  const plot = text("div",null,"map-plot");
+  widget.append(plot);
+  const grid = text("div",null,"people-grid");
+  grid.setAttribute("role","group");
+  grid.setAttribute("aria-label","People");
+  content.append(grid);
+  const refresh = () => {
+    disposeMap?.();
+    disposeMap = null;
+    mapFilters.warmth = warmthValue;
+    for (const tab of warmth.children) tab.setAttribute("aria-pressed",String(tab.dataset.band === warmthValue));
+    mapFilters.org = org?.value || "";
+    const group = mapFilters.org ? JSON.parse(mapFilters.org) : null;
+    const selected = people.filter(person => {
+      const strength = reachStrength(person.route?.label);
+      const temperature = strength === "unknown" ? "unknown" : strength === "light" ? "cool" : "warm";
+      if (current.explore) return true;
+      return (warmthValue === "all" || warmthValue === temperature)
+        && (!group || person[group[0]]?.trim() === group[1]);
+    });
+    grid.replaceChildren(...selected.map(renderRow));
+    if (!selected.length) {
+      plot.replaceChildren(text("p",people.length ? "No matching contacts." : "No contacts in this group.","empty"));
+      actions.hidden = true;
+      return;
+    }
+    actions.hidden = false;
+    const viewport = text("div",null,"map-viewport");
+    viewport.tabIndex = 0;
+    viewport.setAttribute("role","region");
+    viewport.setAttribute("aria-label","Reach map");
+    plot.replaceChildren(viewport,actions);
+    disposeMap = drawMap(viewport, selected, controls);
+  };
+  const changeFilter = (nextWarmth) => {
+    if (!current.explore) {
+      warmthValue = nextWarmth;
+      return refresh();
+    }
+    const args = {...explorerBase};
+    if (nextWarmth !== "all") args.band = nextWarmth;
+    if (org?.value) {
+      const [key,value] = JSON.parse(org.value);
+      args[key] = value;
+    }
+    const next = {warmth:args.band || "all",org:org?.value || ""};
+    // Keep the last successful selection visible until the replacement arrives.
+    if (org) org.value = mapFilters.org;
+    load(args,next);
+  };
+  if (org) org.onchange = () => changeFilter(warmthValue);
+  refresh();
+  if (canReadTools && current.explore && Number.isInteger(current.nextOffset) && current.nextOffset > 0) {
+    const page = text("div",null,"map-pages");
+    page.append(text("span",people.length + " of " + current.total,"count"),
+      button("Show more people",() => load({...currentArgs,explore:true,offset:current.nextOffset}),"secondary"));
+    widget.append(page);
+  }
 }
 
 function renderEmailNetwork(mail) {
@@ -944,6 +1266,8 @@ function renderEmailNetwork(mail) {
 }
 
 function render() {
+  disposeMap?.();
+  disposeMap = null;
   content.replaceChildren();
   closeContact();
   if (!current) return;
@@ -952,18 +1276,7 @@ function render() {
   } else if (current.view === "person") {
     renderPerson(current);
   } else {
-    const people = current.people;
-    renderReachMap(people);
-    const heading = text("div", null, "section-heading");
-    heading.append(text("h2", "People to review"), text("span", people.length + (people.length === 1 ? " person" : " people"), "count"));
-    content.append(heading);
-    const grid = text("div", null, "people-grid");
-    for (const person of people) grid.append(renderRow(person));
-    if (people.length) content.append(grid);
-    if (!people.length) {
-      const empty = current.note || "No changes in this period.";
-      content.append(text("p", empty, "empty"));
-    }
+    renderNetwork(current.people);
     for (const notice of current.notices ?? []) content.append(text("p", notice, "notice"));
   }
 }
@@ -971,9 +1284,9 @@ function render() {
 byId("back").addEventListener("click", () => {
   load(currentArgs.person && returnToEmail
     ? { window: currentArgs.window, connected_mail: true }
-    : { window: currentArgs.window });
+    : returnNetworkArgs || {window:currentArgs.window});
 });
-byId("refresh").addEventListener("click", () => load(lastArgs));
+byId("refresh").addEventListener("click", () => load(lastArgs,retryFilters));
 byId("cancel").addEventListener("click", () => {
   if (activeRequest === null) return;
   stopRequest(activeRequest);
@@ -992,10 +1305,11 @@ async function initialize() {
     const result = await request("ui/initialize", {
       protocolVersion: "2026-01-26",
       appInfo: { name: "Gravity Network Brief", version: "0.1.0" },
-      appCapabilities: {}
+      appCapabilities: { availableDisplayModes: ["inline", "fullscreen"] }
     }, 8000).promise;
     if (!result?.protocolVersion) throw new Error("Unsupported host");
     ready = true;
+    canReadTools = Boolean(result.hostCapabilities?.serverTools);
     send({ method: "ui/notifications/initialized", params: {} });
     syncControls();
     setStatus("Loading Gravity…");
