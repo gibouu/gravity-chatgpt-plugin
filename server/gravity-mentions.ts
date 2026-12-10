@@ -30,7 +30,7 @@ export function registerGravityMentions(server: McpServer, ctx: ToolContext) {
       inputSchema: { query: z.string().max(300) },
       outputSchema: { items: z.array(personLink) },
       annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
-      _meta: { ui: { visibility: ["app"] } },
+      _meta: { securitySchemes: [{ type: "oauth2", scopes: ["gravity"] }], ui: { visibility: ["app"] } },
     },
     async ({ query }) => {
       const text = query.trim();

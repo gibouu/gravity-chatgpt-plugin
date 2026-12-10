@@ -137,7 +137,7 @@ function safely(action: () => Promise<Preview | Saved | Refusal>, signal: AbortS
 }
 
 export function registerOutreachDrafts(server: McpServer, ctx: ToolContext, access?: OutreachDraftAccess) {
-  const app = { ui: { visibility: ["app"] } };
+  const app = { securitySchemes: [{ type: "oauth2", scopes: ["gravity"] }], ui: { visibility: ["app"] } };
   server.registerTool("preview_outreach_draft", {
     title: "Preview intro draft",
     description: "Open an editable, unsent Gravity draft for a selected introduction route. Does not save.",
@@ -155,7 +155,7 @@ export function registerOutreachDrafts(server: McpServer, ctx: ToolContext, acce
       version: z.string().regex(/^[0-9a-f]{64}$/),
       approved: z.literal(true).describe("The user explicitly approved saving this exact text after preview."),
     },
-    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
     _meta: app,
   }, (args, extra) => safely(() => access ? saveDraft(ctx, access, args, extra.signal) : Promise.resolve(missing), extra.signal));
 }

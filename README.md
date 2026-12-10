@@ -4,11 +4,15 @@ Gravity helps a rep answer three questions in a conversation. Why reach out now?
 
 ## Try it
 
-Explore the [interactive demo](https://gibouu.github.io/gravity-chatgpt-plugin/) with a fictional team, or run it locally. With the plugin installed in ChatGPT, ask “Who should I reconnect with this week?” Open a person, compare introduction paths, then ask for a call opener or a post based on a public source.
+Open Gravity in ChatGPT and choose **Draft from this chat**. Try “Who should I reconnect with, based on what I’ve shared here?” Gravity helps you choose a next step and draft what to say using only the professional details you chose for the conversation. No Gravity account is needed for this first recommendation.
+
+Connect Gravity when you want to read your saved network. Ask “Who should I reconnect with from the last six months?” Gravity reports the dates and sources it can see from its stored records. If the evidence is sparse, you can choose to expand up to two years. The tool reports gaps in coverage.
+
+Explore the [interactive browser demo](https://gibouu.github.io/gravity-chatgpt-plugin/) with fictional people, or run it locally. Open a person, compare introduction paths, and review an unsent draft.
 
 ![Example network brief with a relationship map and suggested next steps](demo/network-map.png)
 
-Gravity uses its existing HTTPS MCP endpoint and OAuth consent. Users choose which sources to sync in [Gravity](https://app.buildgravity.co/settings#sources). Gmail, calendar, and contacts supply different evidence. A native ChatGPT mail or calendar connection can provide additional context in a conversation when the user asks. It does not grant those permissions to Gravity. LinkedIn connections use an export.
+Gravity uses its own OAuth connection for saved data. Choose which sources to sync in [Gravity](https://app.buildgravity.co/settings#sources). Anything you choose to bring to ChatGPT separately stays in the conversation during the chat-only workflow. Gravity does not use another plugin’s mailbox or calendar grant.
 
 ## Install the team plugin
 
@@ -19,15 +23,16 @@ codex plugin marketplace add gibouu/gravity-chatgpt-plugin --ref marketplace
 codex plugin add gravity-chatgpt-plugin@gravity-team
 ```
 
-Restart the ChatGPT desktop app and open a new chat in Codex or Work mode. Choose Gravity, connect your own Gravity account when prompted, and ask “Who should I reconnect with this week?” The team plugin connects to `https://app.buildgravity.co/api/mcp` using OAuth.
+Restart the ChatGPT desktop app and open a new chat in Codex or Work mode. Choose Gravity and start in the conversation. Connect your Gravity account only when you want a live lookup. If your Codex CLI does not prompt for authorization, run `codex mcp list` to see the configured server name, then use `codex mcp login <name>`.
 
-Workspace admins who use package uploads can download the [v0.2.0 portable plugin ZIP](https://github.com/gibouu/gravity-chatgpt-plugin/releases/download/v0.2.0/gravity-chatgpt-plugin-0.2.0.zip). [OpenAI marketplace setup](https://developers.openai.com/plugins/build/plugins/)
+Workspace admins who use package uploads can download the [v0.3.0 portable plugin ZIP](https://github.com/gibouu/gravity-chatgpt-plugin/releases/download/v0.3.0/gravity-chatgpt-plugin-0.3.0.zip). [OpenAI marketplace setup](https://developers.openai.com/plugins/build/plugins/)
 
 ## Workflows
 
 | Ask | Skill | Result |
 | --- | --- | --- |
-| How do I connect my contacts? | onboard-gravity | A source choice and a first question |
+| Can I try Gravity before connecting? | onboard-gravity | A first recommendation from context you choose in ChatGPT |
+| Who should I reconnect with from six months? | network-brief | A read of available Gravity records and their coverage |
 | Who should I reach out to this week? | network-brief | Watched signals, relationship changes and next steps |
 | Which buyers are already within reach? | find-reachable-buyers | Accounts that fit, named routes and a next action |
 | Who can introduce me to this person? | find-intro-path | Direct and shared routes, strengths, existing asks |
@@ -62,7 +67,9 @@ python3 scripts/package.py
 
 The build needs Python 3.9+ and Ruby. It writes a ZIP with the icon, seven skills and the Gravity connection under `dist/`. To prepare a release catalog, run `python3 scripts/package.py --team-marketplace dist/team-marketplace` with a fresh output directory. Its `.agents/plugins/marketplace.json` and `plugins/` directory form the full contents of the `marketplace` branch. The interactive panel comes from the Gravity MCP server at run time.
 
-The ChatGPT ZIP declares OpenAI OAuth and dynamic client registration. For the Git catalog, the packager emits the same HTTPS URL in the portable MCP format that Codex CLI 0.173 accepts. Codex discovers OAuth through the server’s protected-resource challenge. Run `python3 scripts/check_marketplace.py` to check the catalog, or add `--github` to check the live branch. The check uses a temporary Codex configuration and a signed-out session.
+The ChatGPT ZIP declares mixed authentication and dynamic client registration. The Git catalog uses authentication on first protected use and omits the OpenAI-specific server extension for compatibility with Codex CLI 0.173. Run `python3 scripts/check_marketplace.py` to check a local catalog, or add `--github` to check the live branch. The check uses a signed-out Codex profile.
+
+Run `python3 scripts/package.py --submission-candidate` for the separate OpenAI directory review candidate. It includes reproducible cases. The public browser demo uses fictional data and is not a recording of the plugin in ChatGPT.
 
 Edit the sales workflows under `skills/`. The [server contributor guide](server/README.md) covers the brief, mentions, interactive panel and reviewed draft tools. To run the SDK integration demo, set `GRAVITY_REPO` to a service checkout with those tools and its dependencies installed before starting the demo server. Use `node review/check-mcp.mjs` for the local protocol checks.
 

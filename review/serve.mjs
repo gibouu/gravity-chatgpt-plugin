@@ -10,6 +10,7 @@ const gravityRoot = gravityCheckout();
 const source = gravityRoot
   ? resolve(gravityRoot, 'lib/mcp/network-brief-panel.ts')
   : resolve(here, '../server/network-brief-panel.ts');
+const starter = resolve(here, '../server/start-panel.ts');
 let demo;
 let port = Number(process.env.PORT ?? 4317);
 const files = new Map([
@@ -49,12 +50,15 @@ const server = createServer(async (req, res) => {
       return;
     }
     if (req.method !== 'GET') return fail(405, 'Use GET.');
-    if (req.url === '/panel' || req.url === '/panel.json') {
-      const stamp = (await stat(source)).mtimeMs;
-      const moduleURL = pathToFileURL(source);
+    if (['/panel', '/panel.json', '/starter.json'].includes(req.url)) {
+      const isStarter = req.url === '/starter.json';
+      const path = isStarter ? starter : source;
+      const stamp = (await stat(path)).mtimeMs;
+      const moduleURL = pathToFileURL(path);
       moduleURL.searchParams.set('version', String(stamp));
-      const { NETWORK_BRIEF_HTML: html } = await import(moduleURL.href);
-      if (typeof html !== 'string') throw Error('Missing NETWORK_BRIEF_HTML');
+      const resource = await import(moduleURL.href);
+      const html = isStarter ? resource.START_PANEL : resource.NETWORK_BRIEF_HTML;
+      if (typeof html !== 'string') throw Error('Missing panel HTML');
       const revision = createHash('sha256').update(html).digest('hex').slice(0, 12);
       res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
       res.end(JSON.stringify({ revision, html, hasGravityServer: Boolean(gravityRoot) }));

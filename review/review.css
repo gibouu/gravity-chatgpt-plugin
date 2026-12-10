@@ -14,3 +14,9 @@ aside { padding:20px; display:grid; gap:12px; } h2 { font-size:17px; } p,output 
 @media(max-width:740px){main{grid-template-columns:1fr; margin:12px auto; padding:0 9px; gap:12px;} .toolbar{gap:9px;} }
 
 [hidden] { display: none !important; }
+
+iframe.starter { height:300px; min-height:0; }
+#conversation { margin:0 16px 16px; border-top:1px solid #d9e6de; padding-top:14px; }
+#conversation h2 { margin-bottom:8px; font-size:15px; }
+#conversation p + p { margin-top:6px; color:#152a26; }
+@media(max-width:550px){iframe.starter{height:340px;}}

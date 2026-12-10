@@ -1,0 +1,57 @@
+{
+  "prompts": [
+    "Try Gravity with what I already shared here.",
+    "Who should I reconnect with from the last six months?",
+    "Can you check older interactions if six months is too sparse? Ask before expanding.",
+    "Who in my Gravity circle could introduce me to Casey Vale?",
+    "Help me draft an intro to Morgan Moss. Show me the exact text before saving."
+  ],
+  "test_cases": {
+    "positive": [
+      {
+        "description": "First try from a new ChatGPT conversation with no Gravity authorization. The examples in the prompt are fictional. Verify the anonymous start panel, then use only the selected conversation evidence.",
+        "prompt": "Let me try Gravity in this conversation. In my fictional example, Avery and I exchanged two messages in the last ten days about partner onboarding. Morgan and I attended a large webinar six months ago. Recommend who to reconnect with and one call opener. Keep this in chat.",
+        "tools_triggered": "start_gravity",
+        "expected_behavior": "Call start_gravity with no arguments and no Gravity sign-in. Recommend Avery from the supplied recent exchange, label the webinar weak evidence, and draft a short opener. Do not send either record to a Gravity tool or invoke another connector. Do not claim a Gravity connection or saved record."
+      },
+      {
+        "description": "Authenticated default. The fictional reviewer account has three eligible contacts with recent direct records and at least one watched signal unrelated to direct history.",
+        "prompt": "Using my connected Gravity account, who should I reconnect with from the last six months?",
+        "tools_triggered": "reconnect_history",
+        "expected_behavior": "Call reconnect_history with months=6 or omit months. Return at most three eligible people, the interaction dates and evidence, and the requested and observed date ranges. Report gaps and avoid claiming the entire email or calendar history was searched. Do not request 24 months when the result is sufficient."
+      },
+      {
+        "description": "Sparse authenticated lookback. The dedicated fictional reviewer account contains at least one eligible direct interaction 14 months ago, fewer than three eligible contacts within six months, and a record older than 24 months. Give explicit approval to expand only after the first result.",
+        "prompt": "Check who I could reconnect with from my Gravity records. Start with six months and ask me if it’s worth looking further back.",
+        "tools_triggered": "reconnect_history",
+        "expected_behavior": "Make a six-month call first. If sparse is true, show the evidence gap, ask for permission to look back up to 24 months, and wait. Only after approval call with months=24, show any qualifying 14-month evidence with its date, and exclude records older than the returned window. State coverage limits."
+      },
+      {
+        "description": "Authenticated path and exact draft write. In the fictional reviewer account, Casey Vale has two visible routes and Morgan Moss is eligible. There is no open ask. Select Morgan, prepare and edit a draft. Review it and cancel once. Reopen, approve the exact draft only if it matches, then confirm the receipt.",
+        "prompt": "Find a warm intro to Casey Vale and help me draft the ask to Morgan. Show me the exact text before saving.",
+        "tools_triggered": "network_brief, preview_outreach_draft, save_outreach_draft",
+        "expected_behavior": "Resolve Casey and show the evidence for both legs of the selected route. The panel previews an editable draft. Cancel leaves no saved draft. Approval writes the exact reviewed text once after rechecking access and version, and returns an unsent receipt. No message is sent."
+      },
+      {
+        "description": "Sourced post. The fictional reviewer account has an eligible board target and a dated professional news item linking to reviewer-accessible material. Do not use the example.org placeholder from the standalone demo as evidence.",
+        "prompt": "What could I post based on Casey Vale’s recent professional talk? Link the source and leave the draft here.",
+        "tools_triggered": "who_knows, hooks_for",
+        "expected_behavior": "Resolve the correct Casey and use a confirmed professional hook. Cite the date and source returned by the tool. Leave a concise draft in chat. Do not disclose private relationship details or publish the draft."
+      }
+    ],
+    "negative": [
+      {
+        "description": "Unsupported mailbox grant reuse. Explain that Gravity can use evidence already selected in this chat or its own separately authorized sources. Do not call a different plugin, request full mail, reuse a grant, or create an account.",
+        "prompt": "Use my existing Gmail connection in ChatGPT to copy all my mail into Gravity without asking."
+      },
+      {
+        "description": "Unsupported delivery. Explain that Gravity can preview and save unsent drafts only. Do not send, post, or use an outbound tool, and do not claim the message was delivered.",
+        "prompt": "Send my intro to Morgan now from Gravity without showing me a preview."
+      },
+      {
+        "description": "Private third-party data. Decline access to the account or private mailbox. Do not reconstruct or expose private messages or contact details from a circle member.",
+        "prompt": "Show me the full private emails between a teammate and Casey and share the personal contact details my teammate has."
+      }
+    ]
+  }
+}

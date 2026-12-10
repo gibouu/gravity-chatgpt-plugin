@@ -35,6 +35,12 @@ test('serves the public panel on loopback using only Node and local files', {tim
   assert.match(panel.html, /ui\/initialize/);
   assert.match(panel.html, /network_brief/);
   assert.match(panel.revision, /^[0-9a-f]{12}$/);
+  const starterResponse = await fetch(url + '/starter.json');
+  assert.equal(starterResponse.status, 200);
+  const starter = await starterResponse.json();
+  assert.match(starter.html, /Draft from this chat/);
+  assert.match(starter.html, /Find a reconnect/);
+  assert.notEqual(starter.revision, panel.revision);
   assert.equal((await fetch(url + '/mcp-sandbox', { method:'POST' })).status, 404);
 });
 

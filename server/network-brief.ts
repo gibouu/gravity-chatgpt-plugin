@@ -175,6 +175,7 @@ export function registerNetworkBrief(server: McpServer, ctx: ToolContext) {
       },
       annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
       _meta: {
+        securitySchemes: [{ type: "oauth2", scopes: ["gravity"] }],
         ui: { resourceUri: NETWORK_BRIEF_URI, visibility: ["model", "app"] },
         "openai/ui": { entrypoints: [{ type: "global" }, { type: "thread" }] },
       },
