@@ -3,7 +3,7 @@
 import { Server } from "@modelcontextprotocol/sdk/server/index.js";
 import { CallToolRequestSchema, ErrorCode, ListResourcesRequestSchema, ListResourceTemplatesRequestSchema, ListToolsRequestSchema, McpError, ReadResourceRequestSchema } from "@modelcontextprotocol/sdk/types.js";
 import { toolDescriptors } from "./catalog";
-import { readStartPanel, START_RESOURCE, START_TOOL, START_URI, startResult } from "./start-gravity";
+import { LEGACY_START_URI, readStartPanel, START_RESOURCE, START_TOOL, START_URI, startResult } from "./start-gravity";
 
 export function guestServer(challenge: string, onAuthRequired: () => void) {
   const server = new Server({ name: "gravity", version: "0.3.0" }, {
@@ -14,7 +14,7 @@ export function guestServer(challenge: string, onAuthRequired: () => void) {
   server.setRequestHandler(ListResourcesRequestSchema, () => ({ resources: [START_RESOURCE] }));
   server.setRequestHandler(ListResourceTemplatesRequestSchema, () => ({ resourceTemplates: [] }));
   server.setRequestHandler(ReadResourceRequestSchema, ({ params }) => {
-    if (params.uri === START_URI) return readStartPanel();
+    if (params.uri === START_URI || params.uri === LEGACY_START_URI) return readStartPanel(params.uri);
     onAuthRequired();
     throw new McpError(-32002, "Connect Gravity to open an account resource.");
   });

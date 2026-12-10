@@ -3,7 +3,8 @@ import type { CallToolResult, Resource } from "@modelcontextprotocol/sdk/types.j
 import { START_PANEL } from "./start-panel";
 
 export const START_TOOL = "start_gravity";
-export const START_URI = "ui://gravity/start";
+export const START_URI = "ui://gravity/start-v2";
+export const LEGACY_START_URI = "ui://gravity/start";
 const START_UI_META = { ui: { prefersBorder: false, csp: { connectDomains: [], resourceDomains: [] } }, "openai/ui": { availableDisplayModes: ["inline","fullscreen"], preferredDisplayMode: "fullscreen" } };
 export const START_RESOURCE: Resource = {
   uri: START_URI,
@@ -31,12 +32,13 @@ export function startResult(access: "guest" | "connected" = "guest", market?: Sa
   };
 }
 
-export function readStartPanel() {
-  return { contents: [{ uri: START_URI, mimeType: START_RESOURCE.mimeType, text: START_PANEL, _meta: START_UI_META }] };
+export function readStartPanel(uri = START_URI) {
+  return { contents: [{ uri, mimeType: START_RESOURCE.mimeType, text: START_PANEL, _meta: START_UI_META }] };
 }
 
 export function registerStartGravity(server: McpServer, readMarket?: () => Promise<SavedMarket>) {
-  server.registerResource(START_RESOURCE.name, START_URI, { mimeType: START_RESOURCE.mimeType, _meta: START_UI_META }, readStartPanel);
+  server.registerResource(START_RESOURCE.name, START_URI, { mimeType: START_RESOURCE.mimeType, _meta: START_UI_META }, () => readStartPanel());
+  server.registerResource(START_RESOURCE.name + " (legacy)", LEGACY_START_URI, { mimeType: START_RESOURCE.mimeType, _meta: START_UI_META }, () => readStartPanel(LEGACY_START_URI));
   server.registerTool(START_TOOL, {
     title: "Start Gravity",
     description: "Start a buyer recommendation in the current chat. A connected account returns saved customer-profile matches when available. For an explicit company and role, call search_people directly.",

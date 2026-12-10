@@ -75,13 +75,26 @@ try {
     const world = panel.locator('.map-world');
     const size = () => world.evaluate(node => node.getBoundingClientRect().width);
     const original = await size();
-    await panel.getByRole('button',{name:'Zoom in'}).click();
-    assert.ok(await size() > original,'Zoom in enlarges the map');
-    await panel.getByRole('button',{name:'Zoom out'}).click();
-    await panel.getByRole('button',{name:'Reset map'}).click();
+    assert.equal(await panel.getByRole('button',{name:/^(Zoom in|Zoom out|Reset map|Refresh)$/i}).count(),0);
+    await viewport.press('=');
+    assert.ok(await size() > original,'Keyboard zoom enlarges the map');
+    await viewport.press('-');
+    await viewport.press('Home');
     assert.ok(Math.abs(await size() - original) < 1,'Reset restores default scale');
-    await panel.getByRole('button',{name:'Zoom in'}).click();
-    await panel.getByRole('button',{name:'Zoom in'}).click();
+    await viewport.hover();
+    await page.keyboard.down('Control');
+    await page.mouse.wheel(0,-120);
+    await page.keyboard.up('Control');
+    await world.evaluate((el,original) => new Promise((resolve,reject) => {
+      const deadline = performance.now()+1000;
+      const check = () => {
+        if (el.getBoundingClientRect().width>original+1) resolve();
+        else if (performance.now()>deadline) reject(new Error('Trackpad zoom did not enlarge the map'));
+        else requestAnimationFrame(check);
+      };
+      check();
+    }),original);
+    await viewport.press('=');
     const node = map.getByRole('button',{name:/Casey Vale/});
     await node.scrollIntoViewIfNeeded();
     const center = await node.boundingBox();
@@ -97,7 +110,7 @@ try {
     const after = await scroll();
     assert.ok(Math.abs(after.left-before.left)>10,'Dragged contact must pan the map');
     assert.equal(await panel.locator('dialog[open]').count(),0,'Dragging cannot open a contact');
-    await panel.getByRole('button',{name:'Reset map'}).click();
+    await viewport.press('Home');
     await node.click();
     await panel.getByRole('dialog',{name:'Casey Vale'}).getByRole('heading',{name:'Casey Vale'}).waitFor();
     await page.keyboard.press('Escape');
@@ -135,7 +148,7 @@ try {
     assert.ok(distances.strong < distances.good, width + 'px map should place Strong inside Good');
   }
   for (const width of [375,1152]) await checkMapNavigation(width);
-  console.log('PASS map zoom, reset, pointer drag and subsequent contact activation');
+  console.log('PASS keyboard and trackpad map zoom, reset, pointer drag and subsequent contact activation');
   console.log('PASS white cards, consistent relationship stamps and strength-based map distance');
   await map.getByRole('button',{name:/Casey Vale/}).click();
   const dialog = panel.getByRole('dialog',{name:'Casey Vale'});

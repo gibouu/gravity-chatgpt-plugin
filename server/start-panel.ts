@@ -87,6 +87,9 @@ output:empty {display:none}
 #task-list button,.date-options button,.draft-preview button {color:var(--ink);font-size:13px}
 .date-options,.draft-preview {padding:5px 10px;border-inline-start:2px solid var(--line);margin-top:6px}
 .draft-preview p {white-space:pre-wrap}
+.draft-preview label {display:block;margin:8px 0 4px;font-weight:600}
+.draft-preview textarea {display:block;width:100%;min-height:104px;resize:vertical;padding:9px 11px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);font:inherit}
+.draft-preview .actions {display:flex}
 summary {list-style:none;cursor:pointer;font-weight:550;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:8px}
 summary::-webkit-details-marker {display:none}
 summary::after {content:"";width:7px;height:7px;border-block-end:1px solid currentColor;border-inline-end:1px solid currentColor;transform:rotate(45deg);margin-right:5px;color:var(--muted)}
@@ -547,6 +550,72 @@ function postAction(session) {
     "Offer one practical idea. Use only a public source I provide for specific claims. " +
     "Keep people, contact details, private activity and relationship evidence out of the post. Show the draft here."));
 }
+function appendDirectDraft(body,actions,item) {
+  const route = {person_id:item.target.personId};
+  const preview = element("div",null,"draft-preview");
+  preview.hidden = true;
+  async function openDraft(button,preservedText) {
+    if (!hasTools()) {
+      await sendPrompt(button,"Open my Gravity profile for this direct contact and help me review a message before saving. Person ID: " + route.person_id + ". Ask me for the exact text and keep approval in the panel.");
+      return;
+    }
+    button.disabled = true;
+    try {
+      const draft = await callTool("preview_direct_outreach_draft",route);
+      if (draft?.outcome !== "preview" || draft.person_id !== route.person_id || draft.kind !== "direct" ||
+          typeof draft.recipient !== "string" || typeof draft.text !== "string" || typeof draft.version !== "string") throw Error("Draft unavailable");
+      let draftText = preservedText === undefined ? draft.text : preservedText;
+      function edit() {
+        const input = element("textarea");
+        input.maxLength = 4000;
+        input.value = draftText;
+        const review = action("Preview draft",() => showReview());
+        review.disabled = !draftText.trim() || draftText.length > 4000;
+        input.addEventListener("input",() => {
+          draftText = input.value;
+          review.disabled = !draftText.trim() || draftText.length > 4000;
+        });
+        const controls = element("div",null,"actions");
+        controls.append(review,action("Close draft",() => { preview.hidden = true; preview.replaceChildren(); }));
+        const caption = element("label","Edit direct message to " + draft.recipient);
+        caption.append(input);
+        preview.replaceChildren(caption,controls);
+        preview.hidden = false;
+        input.focus();
+      }
+      function showReview() {
+        if (!draftText.trim() || draftText.length > 4000) return;
+        const approved = {...route,text:draftText,version:draft.version,approved:true};
+        const controls = element("div",null,"actions");
+        controls.append(action("Approve and save",control => saveApproved(control,approved)),action("Edit draft",edit));
+        preview.replaceChildren(element("strong","Review for " + draft.recipient + ". Saving creates an unsent Gravity draft."),element("p",approved.text),controls);
+      }
+      async function saveApproved(control,approved) {
+        control.disabled = true;
+        try {
+          const result = await callTool("save_direct_outreach_draft",approved);
+          if (result?.outcome === "saved" && result.kind === "direct" && result.sent === false && typeof result.draft_id === "string") {
+            preview.replaceChildren(element("strong","Draft saved in Gravity. Nothing was sent."),action("Reopen saved draft",next => openDraft(next)));
+            return;
+          }
+          if (result?.outcome === "conflict" || result?.outcome === "unavailable") {
+            showError(Error(result.message || "Draft changed"),"Gravity needs a fresh review before saving.");
+            preview.replaceChildren(element("p","Refresh the route and review your text again."),action("Refresh draft",next => openDraft(next,approved.text)));
+            return;
+          }
+          throw Error("Draft save unconfirmed");
+        } catch (error) {
+          showError(error,"Gravity could not confirm the save. Retry the same approved text.");
+          preview.replaceChildren(element("p",approved.text),action("Retry same save",next => saveApproved(next,approved)));
+        }
+      }
+      edit();
+    } catch (error) { showError(error,"Gravity couldn’t open a direct message draft for this route."); }
+    finally { button.disabled = false; }
+  }
+  actions.append(action("Draft direct message",button => openDraft(button)));
+  body.append(preview);
+}
 function keptRow(session,item) {
   const row = element("details");
   row.append(element("summary",item.person.name));
@@ -561,6 +630,7 @@ function keptRow(session,item) {
   if (item.target) {
     appendFollowUp(body,actions,item);
     if (item.target.personId && item.person.route === "intro" && item.person.introducerId) appendIntroDraft(body,actions,item);
+    if (item.target.personId && item.person.route === "direct") appendDirectDraft(body,actions,item);
     const watch = action("Watch",async button => {
       if (!hasTools()) { await sendPrompt(button,"Watch this person in my Gravity account: " + JSON.stringify(item.target)); return; }
       button.disabled = true;

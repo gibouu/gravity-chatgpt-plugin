@@ -11,7 +11,8 @@ import { connectionStatus } from "../sync/store";
 import { NETWORK_BRIEF_HTML } from "./network-brief-panel";
 import { graphFor, introPaths, news, pathFinder, SeveralMatches, ToolError, visible, warming, withCachedNetwork, type ToolContext } from "./tools";
 
-export const NETWORK_BRIEF_URI = "ui://gravity/network-brief";
+export const NETWORK_BRIEF_URI = "ui://gravity/network-brief-v2";
+const LEGACY_BRIEF_URI = "ui://gravity/network-brief";
 const mimeType = "text/html;profile=mcp-app";
 const maxPeople = 6;
 const maxSignals = 3;
@@ -295,14 +296,11 @@ export function registerNetworkBrief(server: McpServer, ctx: ToolContext) {
     ui: { prefersBorder: true, csp: { connectDomains: [], resourceDomains: [] } },
     "openai/ui": { availableDisplayModes: ["inline", "fullscreen"], preferredDisplayMode: "fullscreen" },
   };
-  server.registerResource("Gravity network brief", NETWORK_BRIEF_URI, { mimeType, _meta: meta }, async () => ({
-    contents: [{
-      uri: NETWORK_BRIEF_URI,
-      mimeType,
-      text: NETWORK_BRIEF_HTML,
-      _meta: meta,
-    }],
-  }));
+  for (const [name, uri] of [["Gravity network brief", NETWORK_BRIEF_URI], ["Gravity network brief (legacy)", LEGACY_BRIEF_URI]]) {
+    server.registerResource(name, uri, { mimeType, _meta: meta }, async () => ({
+      contents: [{ uri, mimeType, text: NETWORK_BRIEF_HTML, _meta: meta }],
+    }));
+  }
   server.registerTool(
     "network_brief",
     {

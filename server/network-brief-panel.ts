@@ -47,7 +47,7 @@ h3 { font-size:18px; letter-spacing:-.038em; line-height:1.2; }
 .status[data-error=true],.intro-draft [data-error=true] { color:var(--warn); }
 
 .reach-map { margin-top:12px; }
-.map-heading,.map-toolbar,.map-actions { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.map-heading,.map-toolbar { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
 .map-heading { margin:10px 0 12px; }
 .map-heading h1 { margin:0 auto 0 0; font:italic 500 clamp(30px,4vw,41px)/1.12 "Baskervville",Georgia,serif; letter-spacing:-.055em; }
 .map-toolbar { margin-bottom:8px; }
@@ -57,21 +57,20 @@ h3 { font-size:18px; letter-spacing:-.038em; line-height:1.2; }
 .map-tab[data-band=warm][aria-pressed=true] { color:#693043; border-color:#e4c0c8; }
 .map-tab[data-band=cool][aria-pressed=true] { color:#244368; border-color:#c0d9ea; }
 .map-plot { position:relative; }
-.map-actions { position:absolute; bottom:8px; right:8px; gap:2px; background:white; border-radius:10px; padding:2px; box-shadow:0 1px 5px #17191e15; flex-wrap:nowrap; }
-.map-icon,.map-select,.map-link { border:1px solid var(--line); border-radius:9px; background:white; min-height:36px; }
+.map-select,.map-link { border:1px solid var(--line); border-radius:9px; background:white; min-height:36px; }
 .map-link,.map-select { padding:4px 9px; font-size:13px; }
 .map-select { min-width:0; max-width:min(190px,100%); font:inherit; font-size:13px; cursor:pointer; }
-#expand-map,.map-icon { width:36px; font-size:18px; line-height:1; }
-.map-icon:disabled { opacity:.38; }
-.map-icon:hover:enabled,.map-link:hover:enabled { background:var(--surface); }
-.map-viewport { height:clamp(230px,35vh,350px); overflow:auto; position:relative; isolation:isolate; cursor:grab; overscroll-behavior:contain; touch-action:pan-x pan-y; border:1px solid var(--line); border-radius:18px 21px 17px 20px; background-color:#fafaf7; background-image:radial-gradient(#85877938 .65px,transparent .85px); background-size:12px 12px; scrollbar-width:thin; }
+#expand-map { width:36px; font-size:18px; line-height:1; }
+.map-link:hover:enabled { background:var(--surface); }
+.map-viewport { height:clamp(230px,35vh,350px); overflow:auto; position:relative; isolation:isolate; cursor:grab; overscroll-behavior:contain; touch-action:none; border:1px solid var(--line); border-radius:18px 21px 17px 20px; background-color:#fafaf7; background-image:radial-gradient(#8587792d .65px,transparent .85px); background-size:15px 15px; scrollbar-width:none; }
+.map-viewport::-webkit-scrollbar { display:none; }
 .map-viewport[data-dragging=true],.map-viewport[data-dragging=true] * { cursor:grabbing; }
 .map-space { position:relative; overflow:clip; min-width:100%; min-height:100%; user-select:none; }
 .orbits { position:absolute; transform-origin:0 0; }
 .people-grid { margin-top:14px; }
 .map-pages { margin-top:8px; display:flex; align-items:center; justify-content:space-between; gap:8px; }
 .connections { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
-.connections path { fill:none; stroke:#888c84; stroke-width:1.4; stroke-linecap:round; vector-effect:non-scaling-stroke; }
+.connections path { fill:none; stroke:#858982; stroke-width:1.15; stroke-linecap:round; vector-effect:non-scaling-stroke; }
 .connections path[data-route=intro] { stroke-dasharray:3 5; }
 .orbit-person,.orbit-self { position:absolute; transform:translate(-50%,-50%); display:grid; place-items:center; }
 .orbit-self { left:50%; top:50%; width:45px; height:43px; border-radius:49% 53% 48% 44%; background:var(--ink); color:white; font:italic 16px Georgia,serif; }
@@ -80,7 +79,7 @@ h3 { font-size:18px; letter-spacing:-.038em; line-height:1.2; }
 .sketch:after { position:absolute; content:""; inset:2px -2px -1px 1px; border:1px solid currentColor; opacity:.35; border-radius:52% 44% 57% 41% / 52% 58% 45% 45%; transform:rotate(-8deg); z-index:-1; pointer-events:none; }
 .orbit-person .sketch { height:32px; width:33px; font:italic 600 12px Georgia,serif; }
 .orbit-person[data-route=intro] .sketch { border-style:dashed; }
-.stamp-name { position:absolute; top:calc(50% + 17px); width:68px; text-align:center; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; color:#444743; background:#fafaf7; font-size:11px; line-height:1.1; }
+.stamp-name { position:absolute; top:calc(50% + 17px); width:68px; text-align:center; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; color:#373b36; background:#fafaf7; font-size:11px; line-height:1.1; }
 .orbit-person:hover .sketch,.orbit-person:focus-visible .sketch { transform:rotate(-5deg) scale(1.12); }
 .sketch[data-strength=strong] { --stamp:#943449; --stamp-ink:#fff7f3; border-color:#742637; }
 .sketch[data-strength=good] { --stamp:#eaa4ac; --stamp-ink:#55272c; }
@@ -94,8 +93,8 @@ h3 { font-size:18px; letter-spacing:-.038em; line-height:1.2; }
 .card-head { display:flex; align-items:center; gap:10px; }
 .card-main { flex:1; min-width:0; }
 .card-stamp { width:39px; height:38px; flex:0 0 39px; font:italic 600 15px Georgia,serif; }
-.contact-tile { width:100%; text-align:left; display:grid; gap:10px; color:var(--ink); background:white; min-height:112px; }
-.contact-tile .identity { display:block; font-size:18px; font-weight:670; line-height:1.2; letter-spacing:-.035em; }
+.contact-tile { width:100%; text-align:left; display:grid; gap:11px; color:var(--ink); background:white; min-height:112px; }
+.contact-tile .identity { display:block; font-size:18px; font-weight:680; line-height:1.2; letter-spacing:-.035em; }
 .contact-tile .sub { display:block; line-height:1.25; }
 .contact-tile .reason { margin:0; color:#46494d; }
 .contact-tile .strength-label { font-size:12px; color:#35373c; font-weight:650; }
@@ -158,7 +157,6 @@ h3 { font-size:18px; letter-spacing:-.038em; line-height:1.2; }
   .map-viewport { height:245px; }
   .map-toolbar { gap:5px; }
   .map-select { max-width:min(147px,100%); }
-  .map-icon { width:34px; min-height:36px; }
   .card { padding:14px; }
   .controls { gap:3px; }
 }
@@ -957,7 +955,7 @@ function mapPositions(people) {
   return points;
 }
 
-function drawMap(viewport, people, controls) {
+function drawMap(viewport, people) {
   const points = mapPositions(people);
   const width = Math.max(200, 2 * points.reduce((r, p) => Math.max(r, Math.abs(p.dx) + 40), 0));
   const height = Math.max(150, 2 * points.reduce((r, p) => Math.max(r, Math.abs(p.dy) + 40), 0));
@@ -1005,13 +1003,13 @@ function drawMap(viewport, people, controls) {
   let panX = 0;
   let panY = 0;
   let fit = 1;
-  const update = (newScale, reset = false) => {
+  const update = (newScale, reset = false, previous, next = previous) => {
     const w = viewport.clientWidth;
     const h = viewport.clientHeight;
     if (!w || !h) return;
     fit = Math.min(1.2,(w-12)/width,(h-12)/height);
-    const x = (viewport.scrollLeft+w/2-panX)/scale;
-    const y = (viewport.scrollTop+h/2-panY)/scale;
+    const x = (viewport.scrollLeft+(previous?.x ?? w/2)-panX)/scale;
+    const y = (viewport.scrollTop+(previous?.y ?? h/2)-panY)/scale;
     scale = reset ? fit : Math.max(fit,Math.min(3,newScale));
     panX = w/2;
     panY = h/2;
@@ -1020,14 +1018,19 @@ function drawMap(viewport, people, controls) {
     world.style.left = panX + "px";
     world.style.top = panY + "px";
     world.style.transform = "scale(" + scale + ")";
-    viewport.scrollLeft = (reset ? width/2 : x)*scale + panX-w/2;
-    viewport.scrollTop = (reset ? height/2 : y)*scale + panY-h/2;
-    controls.minus.disabled = scale <= fit+.001;
-    controls.plus.disabled = scale >= 2.999;
+    viewport.scrollLeft = (reset ? width/2 : x)*scale + panX-(next?.x ?? w/2);
+    viewport.scrollTop = (reset ? height/2 : y)*scale + panY-(next?.y ?? h/2);
   };
-  controls.plus.onclick = () => update(scale*1.45);
-  controls.minus.onclick = () => update(scale/1.45);
-  controls.reset.onclick = () => update(1,true);
+  const localPoint = event => {
+    const box = viewport.getBoundingClientRect();
+    return {x:event.clientX - box.left - viewport.clientLeft, y:event.clientY - box.top - viewport.clientTop};
+  };
+  viewport.addEventListener("wheel", event => {
+    if (!event.ctrlKey) return;
+    event.preventDefault();
+    const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? viewport.clientHeight : 1;
+    update(scale * Math.exp(-event.deltaY * unit * .012), false, localPoint(event));
+  }, {passive:false});
   viewport.onkeydown = event => {
     const key = event.key;
     if (event.target !== viewport || !["ArrowLeft","ArrowRight","ArrowDown","ArrowUp","+","=","-","Home"].includes(key)) return;
@@ -1036,31 +1039,66 @@ function drawMap(viewport, people, controls) {
     if (key === "+" || key === "=" || key === "-") return update(key === "-" ? scale/1.45 : scale*1.45);
     viewport.scrollBy(key === "ArrowRight" ? 45 : key === "ArrowLeft" ? -45 : 0,key === "ArrowDown" ? 45 : key === "ArrowUp" ? -45 : 0);
   };
-  let drag = null;
+  const pointers = new Map();
+  let press;
   let suppressClick = false;
+  const midpoint = (a,b) => ({x:(a.x+b.x)/2,y:(a.y+b.y)/2});
+  const distance = (a,b) => Math.hypot(a.x-b.x,a.y-b.y);
   viewport.onpointerdown = event => {
-    suppressClick = false;
-    if (event.pointerType === "touch" || event.button !== 0) return;
-    drag = {id:event.pointerId,x:event.clientX,y:event.clientY,left:viewport.scrollLeft,top:viewport.scrollTop,moved:false};
+    if (event.button !== 0 || pointers.size >= 2) return;
+    const point = localPoint(event);
+    if (!pointers.size) {
+      suppressClick = false;
+      press = {point,left:viewport.scrollLeft,top:viewport.scrollTop};
+    }
+    pointers.set(event.pointerId,point);
+    if (pointers.size === 2) {
+      suppressClick = true;
+      for (const id of pointers.keys()) viewport.setPointerCapture(id);
+    }
   };
   viewport.onpointermove = event => {
-    if (!drag || drag.id !== event.pointerId) return;
-    if (!event.buttons) { drag = null; return; }
-    const dx = event.clientX-drag.x;
-    const dy = event.clientY-drag.y;
-    if (!drag.moved && Math.hypot(dx,dy) < 5) return;
-    if (!drag.moved) viewport.setPointerCapture(event.pointerId);
-    drag.moved = true;
-    viewport.dataset.dragging = "true";
-    viewport.scrollTo(drag.left-dx,drag.top-dy);
+    if (!pointers.has(event.pointerId)) return;
+    const previous = [...pointers.values()];
+    const point = localPoint(event);
+    pointers.set(event.pointerId,point);
+    if (pointers.size === 2) {
+      const next = [...pointers.values()];
+      const span = distance(...previous);
+      if (span >= 1) update(scale * distance(...next)/span, false, midpoint(...previous), midpoint(...next));
+    } else {
+      const dx = point.x - press.point.x;
+      const dy = point.y - press.point.y;
+      if (!suppressClick && Math.hypot(dx,dy) < 5) return;
+      suppressClick = true;
+      viewport.setPointerCapture(event.pointerId);
+      viewport.dataset.dragging = "true";
+      viewport.scrollTo(press.left-dx,press.top-dy);
+    }
   };
-  const stop = () => {
-    suppressClick = Boolean(drag?.moved);
-    drag = null;
-    delete viewport.dataset.dragging;
+  const finish = event => {
+    if (!pointers.delete(event.pointerId)) return;
+    if (pointers.size) press = {point:pointers.values().next().value,left:viewport.scrollLeft,top:viewport.scrollTop};
+    else delete viewport.dataset.dragging;
   };
-  viewport.onpointerup = stop;
-  viewport.onpointercancel = stop;
+  viewport.onpointerup = finish;
+  viewport.onpointercancel = finish;
+  viewport.onpointerleave = event => {
+    if (!viewport.hasPointerCapture(event.pointerId) && event.pointerType !== "touch") finish(event);
+  };
+  // WebKit can deliver trackpad pinches as gesture events instead of ctrl-wheel.
+  if ("ongesturestart" in viewport) {
+    let initialScale;
+    viewport.addEventListener("gesturestart",event => {
+      event.preventDefault();
+      initialScale = scale;
+    });
+    viewport.addEventListener("gesturechange",event => {
+      event.preventDefault();
+      if (pointers.size < 2 && initialScale && event.scale > 0) update(initialScale * event.scale,false,localPoint(event));
+    });
+    viewport.addEventListener("gestureend",event => { event.preventDefault(); initialScale = null; });
+  }
   viewport.addEventListener("click",event => {
     if (suppressClick && event.detail) {
       event.stopImmediatePropagation();
@@ -1160,16 +1198,6 @@ function renderNetwork(people) {
     else mapFilters.org = "";
   } else mapFilters.org = "";
 
-  const actions = text("div",null,"map-actions");
-  const icon = (name,glyph) => {
-    const control = text("button",glyph,"map-icon");
-    control.type = "button";
-    control.title = name;
-    control.setAttribute("aria-label",name);
-    actions.append(control);
-    return control;
-  };
-  const controls = {minus:icon("Zoom out","−"),plus:icon("Zoom in","+"),reset:icon("Reset map","↺")};
   widget.append(toolbar);
   const plot = text("div",null,"map-plot");
   widget.append(plot);
@@ -1194,16 +1222,16 @@ function renderNetwork(people) {
     grid.replaceChildren(...selected.map(renderRow));
     if (!selected.length) {
       plot.replaceChildren(text("p",people.length ? "No matching contacts." : "No contacts in this group.","empty"));
-      actions.hidden = true;
       return;
     }
-    actions.hidden = false;
     const viewport = text("div",null,"map-viewport");
     viewport.tabIndex = 0;
     viewport.setAttribute("role","region");
     viewport.setAttribute("aria-label","Reach map");
-    plot.replaceChildren(viewport,actions);
-    disposeMap = drawMap(viewport, selected, controls);
+    viewport.setAttribute("aria-keyshortcuts","ArrowLeft ArrowRight ArrowUp ArrowDown + - Home");
+    viewport.setAttribute("aria-description","Use arrow keys to pan, plus and minus to zoom, and Home to reset.");
+    plot.replaceChildren(viewport);
+    disposeMap = drawMap(viewport, selected);
   };
   const changeFilter = (nextWarmth) => {
     if (!current.explore) {
