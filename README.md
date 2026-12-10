@@ -6,6 +6,8 @@ Gravity helps a rep answer three questions in a conversation. Why reach out now?
 
 Open Gravity in ChatGPT and choose **Draft from this chat**. Try “Who should I reconnect with, based on what I’ve shared here?” Gravity helps you choose a next step and draft what to say using only the professional details you chose for the conversation. No Gravity account is needed for this first recommendation.
 
+![Gravity starter in the browser demo, with Draft from this chat and Find a reconnect buttons](demo/start-gravity.png)
+
 Connect Gravity when you want to read your saved network. Ask “Who should I reconnect with from the last six months?” Gravity reports the dates and sources it can see from its stored records. If the evidence is sparse, you can choose to expand up to two years. The tool reports gaps in coverage.
 
 Explore the [interactive browser demo](https://gibouu.github.io/gravity-chatgpt-plugin/) with fictional people, or run it locally. Open a person, compare introduction paths, and review an unsent draft.
