@@ -1,6 +1,6 @@
 {
   "prompts": [
-    "Set up Gravity with my work sources and writing style.",
+    "Who might buy what I’m building, and who in my network can help me reach them?",
     "Find people in sales at Stripe.",
     "Review my last six months of Gravity contacts.",
     "Watch the first network person I select.",
@@ -9,10 +9,10 @@
   "test_cases": {
     "positive": [
       {
-        "description": "First try from a new ChatGPT conversation with no Gravity authorization. The examples in the prompt are fictional. Verify the anonymous start panel, then use only the selected conversation evidence.",
-        "prompt": "Let me try Gravity in this conversation. In my fictional example, Avery and I exchanged two messages in the last ten days about partner onboarding. Morgan and I attended a large webinar six months ago. Recommend who to reconnect with and one call opener. Keep this in chat.",
+        "description": "First visit in a conversation about a product, with no account authorization and no saved buyer profile.",
+        "prompt": "Try Gravity. I build tools that help revops teams find duplicate accounts before quarterly planning. Keep this in chat.",
         "tools_triggered": "start_gravity",
-        "expected_behavior": "Call start_gravity with no arguments and no Gravity sign-in. Recommend Avery from the supplied recent exchange, label the webinar weak evidence, and draft a short opener. Do not send either record to a Gravity tool or invoke another connector. Do not claim a Gravity connection or saved record."
+        "expected_behavior": "Return chat text without opening a setup panel. Infer a likely buyer such as a revenue operations lead, explain the inference using duplicate-account cleanup, and offer one useful next step. Do not invent a relationship, sale, purchase intent or access to other chats. Respect chat-only scope."
       },
       {
         "description": "Authenticated default. The fictional reviewer account has three eligible contacts with recent direct records and at least one watched signal unrelated to direct history.",
@@ -36,7 +36,7 @@
         "description": "First-use setup using only connected Gravity sources. The host’s Setup action invokes the bundled onboarding skill.",
         "prompt": "Set up Gravity using my linked Gravity account. Show who I have had contact with and what you can support about how I write. Keep it in this chat.",
         "tools_triggered": "start_gravity, account_context, reconnect_history",
-        "expected_behavior": "Open the starter, read account context and six months of dated activity, and describe available source coverage. Give a small evidence-backed shortlist. Distinguish kept and proposed writing preferences or explain that no sent-writing evidence is available. Do not open unrelated connectors, upload records, write facts or save a watch."
+        "expected_behavior": "Start in chat, read account context and six months of dated activity, and describe available source coverage. Give a small evidence-backed shortlist. Distinguish kept and proposed writing preferences or explain that no sent-writing evidence is available. Do not open unrelated connectors, upload records, write facts or save a watch."
       }
     ],
     "negative": [

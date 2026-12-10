@@ -39,18 +39,6 @@ header {justify-content:space-between;gap:12px;padding-bottom:8px;border-bottom:
 .intro {padding-top:18px}
 h1,.candidate h2 {font-family:var(--round);font-weight:700;letter-spacing:-.035em}
 h1 {font-size:clamp(29px,4.8vw,42px);line-height:1.08;padding-top:3px;text-wrap:balance}
-.entry {margin-top:18px}
-.search {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) max-content;align-items:end;gap:10px}
-.search label {display:grid;gap:5px;color:var(--muted);font-size:13px;font-weight:600}
-.search input {width:100%;min-height:44px;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font:400 16px/1.3 var(--sans)}
-.search-submit {min-width:96px}
-.prompts {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px}
-.entry h2 {font:650 16px/1.3 var(--round);margin:24px 0 4px}
-.prompts button {display:flex;justify-content:space-between;align-items:center;gap:16px;width:100%;min-height:48px;padding:8px 0;border-radius:0;text-align:start;border-bottom:1px solid var(--hairline);font-weight:500}
-.prompts button {font-size:14px}
-.prompts button::after {content:"→";color:var(--ink);font-size:18px;font-weight:400}
-.prompts button:not(:disabled):hover {color:var(--ink);background:transparent;text-decoration:underline;text-underline-offset:4px}
-main[data-results] .entry {display:none}
 main[data-results] .intro {display:flex;gap:10px;align-items:baseline;padding:12px 0 0}
 main[data-results] h1 {font:600 17px/1.3 var(--sans);padding:0;letter-spacing:-.025em}
 output {display:block;font-size:13px;color:var(--muted);margin-top:12px}
@@ -72,7 +60,7 @@ output:empty {display:none}
 .source {margin-top:7px;color:var(--ink);font-size:13px;font-weight:580}
 .evidence {margin-top:3px;max-width:65ch;font-size:14px}
 .candidate a,.detail a {display:block;color:var(--ink);text-underline-offset:3px}
-.note,.empty,.detail,.prior-kept {font-size:13px;color:var(--muted)}
+.note,.detail,.prior-kept {font-size:13px;color:var(--muted)}
 .scope {color:var(--muted);font-size:12px}
 .signals {display:grid;grid-template-columns:max-content minmax(0,1fr);gap:3px 12px;align-items:baseline;margin:8px 0 0;font-size:13px}
 .signals dt {color:var(--muted)}
@@ -84,8 +72,8 @@ output:empty {display:none}
 .enrichment button:hover {background:transparent}
 .actions .enrich {margin-inline-start:auto;color:var(--ink)}
 .actions button {font-size:14px;color:var(--muted);padding-inline:14px}
-.actions .primary,.search-submit {background:var(--ink);color:var(--paper);padding-inline:20px;font-weight:600}
-.actions .primary:not(:disabled):hover,.search-submit:not(:disabled):hover {background:#33373f}
+.actions .primary {background:var(--ink);color:var(--paper);padding-inline:20px;font-weight:600}
+.actions .primary:not(:disabled):hover {background:#33373f}
 .kept {border-top:1px solid var(--line);padding-top:9px}
 .kept .group-head {justify-content:flex-start}
 .kept h2 {font:600 15px/1.25 var(--sans)}
@@ -105,12 +93,12 @@ summary::after {content:"";width:7px;height:7px;border-block-end:1px solid curre
 details[open] summary::after {transform:rotate(225deg)}
 details+details,.prior-kept {border-top:1px solid var(--hairline)}
 .detail {padding:0 0 12px}.detail .source {margin-top:5px}
-.empty,.prior-kept {padding:8px 0}
+.prior-kept {padding:8px 0}
 .find-more {padding:4px 0;font-size:14px}
 .find-more:not(:disabled):hover {background:transparent;color:var(--ink)}
 @media(max-width:520px){
   main {padding:10px 16px 18px}
-  .intro {padding-top:13px}.search {grid-template-columns:repeat(2,minmax(0,1fr))}.search-submit {grid-column:1/-1}.prompts {grid-template-columns:1fr}
+  .intro {padding-top:13px}
   h1 {padding:0;margin-bottom:9px}
   main[data-results] h1 {margin:0}
   header {gap:4px;padding-bottom:5px}
@@ -118,33 +106,17 @@ details+details,.prior-kept {border-top:1px solid var(--hairline)}
 }
 </style>
 </head>
-<body><main>
+<body><main hidden data-results>
 <header><div class="brand"><svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><path d="${MARK_STREAMS}" fill="none" stroke="currentColor" stroke-width="${MARK_STROKE}" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${MARK_DISC.cx}" cy="${MARK_DISC.cy}" r="${MARK_DISC.r}" fill="currentColor"/></svg>Gravity</div>
-<div class="tools"><button id="new-search" type="button" hidden>New search</button><button id="follow-ups" type="button" aria-expanded="false" aria-controls="task-list">Follow-ups</button><button id="expand" type="button" hidden>Open in panel</button></div></header>
+<div class="tools"><button id="follow-ups" type="button" aria-expanded="false" aria-controls="task-list">Follow-ups</button><button id="expand" type="button" hidden>Open in panel</button></div></header>
 <section id="task-list" aria-label="Saved follow-ups" hidden></section>
-<div class="intro"><h1 tabindex="-1">Find people in your network</h1><span class="scope" hidden></span></div>
-<div class="entry">
-<form class="search" aria-label="Find people by company and role">
-<label for="company">Company<input id="company" name="company" required maxlength="200" placeholder="e.g. Stripe"></label>
-<label for="role">Role or team<input id="role" name="role" required maxlength="150" placeholder="e.g. Sales"></label>
-<button type="submit" class="search-submit">Search</button>
-</form>
-<h2>Ask in chat</h2>
-<nav class="prompts" aria-label="Suggested questions">
-<button type="button">Who do I know in sales at Stripe?</button>
-<button type="button" id="reconnect">Find a reconnect</button>
-<button type="button" id="chat-draft">Draft from this chat</button>
-<button type="button" id="intro-path">Who can introduce me to someone?</button>
-<button type="button">How do I set up my Gravity account?</button>
-<button type="button" id="email-network">My email network</button>
-</nav></div>
-<output aria-live="polite"></output><button id="search-in-chat" type="button" hidden>Try in chat</button><button id="connect" hidden>Connect Gravity</button>
+<div class="intro"><h1></h1><span class="scope" hidden></span></div>
+<output aria-live="polite"></output><button id="connect" hidden>Connect Gravity</button>
 <div class="results" aria-label="People results"></div></main>
 <script>
 const byId = id => document.getElementById(id);
 const status = document.querySelector("output");
 const results = document.querySelector(".results");
-const emailPrompt = "Open my email network in this chat using Gravity's network_brief tool with connected_mail=true. Show its interactive panel. If authorization is needed, use Gravity's native ChatGPT connection, then let me use Connect in the email panel to authorize a mailbox.";
 const connectPrompt = "Connect my Gravity account to this conversation by calling Gravity's private network_brief tool with window=30. Use ChatGPT's native authorization, then continue my Gravity request here.";
 let origin = "*";
 let ready = false;
@@ -615,6 +587,13 @@ function decide(session,item,choice) {
 }
 function drawReview(session,moveFocus = false) {
   const records = [...session.records.values()];
+  const main = document.querySelector("main");
+  main.hidden = !records.length;
+  if (!records.length) {
+    results.replaceChildren();
+    status.textContent = "";
+    return;
+  }
   const decisions = decisionsById(session);
   const pass = records.slice(0,session.limit);
   const active = pass.find(item => !decisions.has(item.id));
@@ -623,7 +602,7 @@ function drawReview(session,moveFocus = false) {
   const review = element("section",null,"review");
   const toolbar = element("div",null,"group-head");
   const progress = element("span",active ? "Person " + (reviewedCount + 1) + " of " + pass.length :
-    (pass.length ? reviewedCount + " of " + pass.length + " reviewed" : "No matches"),"count");
+    reviewedCount + " of " + pass.length + " reviewed","count");
   progress.setAttribute("role","status");
   if (pass.length) {
     const meter = element("progress");
@@ -655,10 +634,6 @@ function drawReview(session,moveFocus = false) {
   } else if (records.length > pass.length) {
     nextFocus = action("Review next 5",() => { session.limit += 5; remember(session); drawReview(session,true); });
     review.append(nextFocus);
-  } else if (!records.length) {
-    review.append(element("p",session.emptyText || "No recent contacts found in your connected records.","empty"));
-    if (!session.role) review.append(action("Check my sources",button => sendPrompt(button,
-      "Check my connected Gravity sources and help me set up my contact review.")));
   }
   nodes.push(review);
   const labels = reviewedLabels(session);
@@ -707,9 +682,6 @@ function drawReview(session,moveFocus = false) {
   if (moveFocus) (nextFocus || undo).focus();
 }
 function showTaskTitle(title,scopeText) {
-  document.querySelector("main").dataset.results = "";
-  byId("new-search").hidden = false;
-  byId("search-in-chat").hidden = true;
   document.querySelector("h1").textContent = title;
   const scope = document.querySelector(".scope");
   scope.textContent = scopeText || "";
@@ -739,11 +711,8 @@ function renderSearch(data) {
   const previousCount = sessions.get(scope)?.records.size || 0;
   const session = mergeRecords(scope,data.role,data.company,rows,data.view === "public_profiles",data.reviewed);
   session.batchNotice = "";
-  session.emptyText = "Gravity found no matching people in the available records.";
-  if (data.view === "public_profiles") {
-    session.emptyText = "Public search returned no sourced profiles for this role and company.";
-    if (!rows.length) session.batchNotice = session.emptyText;
-    else if (previousCount === session.records.size) session.batchNotice = "This public search returned people already in your review.";
+  if (data.view === "public_profiles" && rows.length && previousCount === session.records.size) {
+    session.batchNotice = "These profiles are already in your review.";
   }
   session.note = data.coverage || "";
   showTaskTitle(data.role + " at " + data.company);
@@ -763,72 +732,6 @@ function renderHistory(data) {
   showTaskTitle("Recent contacts",data.months ? "Past " + data.months + " months" : "");
   drawReview(session);
 }
-const searchForm = document.querySelector(".search");
-const searchButton = searchForm.querySelector("button");
-let searchRequest = 0;
-searchForm.addEventListener("submit",async event => {
-  event.preventDefault();
-  const company = byId("company").value.trim();
-  const role = byId("role").value.trim();
-  if (!company || !role) {
-    status.textContent = "Enter a company and a role or team.";
-    byId(company ? "role" : "company").focus();
-    return;
-  }
-  byId("search-in-chat").hidden = true;
-  const query = {company,role};
-  const prompt = "Find people using Gravity search_people with " + JSON.stringify(query) + ". Show the results here.";
-  if (!hasTools()) { await sendPrompt(searchButton,prompt); return; }
-  const requestId = ++searchRequest;
-  for (const field of searchForm.elements) field.disabled = true;
-  searchForm.setAttribute("aria-busy","true");
-  status.textContent = "Searching your network…";
-  byId("connect").hidden = true;
-  try {
-    const data = await callTool("search_people",query);
-    if (requestId !== searchRequest) return;
-    if (data?.view !== "search" || normalized(data.company) !== normalized(company) || normalized(data.role) !== normalized(role)) {
-      throw Error("Unexpected search result");
-    }
-    renderSearch(data);
-    document.querySelector("h1").focus();
-  } catch (error) {
-    if (requestId === searchRequest) {
-      showError(error,"Search could not finish. Try again or ask in chat.");
-      if (byId("connect").hidden) {
-        const fallback = byId("search-in-chat");
-        fallback.hidden = false;
-        fallback.onclick = () => sendPrompt(fallback,prompt);
-      }
-    }
-  } finally {
-    if (requestId === searchRequest) {
-      for (const field of searchForm.elements) field.disabled = false;
-      searchForm.removeAttribute("aria-busy");
-    }
-  }
-});
-byId("new-search").onclick = () => {
-  searchRequest++;
-  for (const field of searchForm.elements) field.disabled = false;
-  searchForm.removeAttribute("aria-busy");
-  delete document.querySelector("main").dataset.results;
-  document.querySelector("h1").textContent = "Find people in your network";
-  document.querySelector(".scope").hidden = true;
-  byId("new-search").hidden = true;
-  byId("search-in-chat").hidden = true;
-  byId("connect").hidden = true;
-  results.replaceChildren();
-  status.textContent = "";
-  byId("company").focus();
-  byId("company").select();
-};
-document.querySelectorAll(".prompts button").forEach(button => {
-  button.addEventListener("click",() => sendPrompt(button,button.id === "email-network" ? emailPrompt :
-    button.id === "reconnect" ? "Show me people I could reconnect with from the last six months of available activity in my Gravity account." :
-    button.id === "chat-draft" ? "Help me draft a short outreach message from details I choose to share in this chat. Ask for my target and goal if they are missing." :
-    button.id === "intro-path" ? "Open Gravity’s network brief panel so I can search for a person by name or LinkedIn URL and review who can introduce me." : button.textContent.trim()));
-});
 byId("connect").onclick = () => sendPrompt(byId("connect"),connectPrompt);
 byId("expand").onclick = async () => {
   try {

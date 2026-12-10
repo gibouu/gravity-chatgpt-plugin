@@ -36,23 +36,11 @@ header { display: grid; grid-template-columns: 1fr auto; align-items: center; }
 h1 { grid-column:1/-1; font-family:"Baskervville",Georgia,serif; font-weight:500; font-size:clamp(34px,5vw,50px); line-height:1.1; margin:16px 0 17px; letter-spacing:-.054em; }
 h2 { font-size:21px; letter-spacing:-.045em; line-height:1.2; }
 h3 { font-size:18px; letter-spacing:-.038em; line-height:1.2; }
-.search { display:flex; align-items:center; gap:8px; padding:5px 5px 5px 16px; border:1px solid #cecfca; border-radius:14px; background:#fff; box-shadow:0 2px 5px #1e202507; }
-.search:focus-within { border-color:#72798b; }
-.search svg { flex:0 0 18px; color:#676b70; }
-.search input { min-width:0; width:100%; flex:1; min-height:44px; padding:6px 0; border:0; background:transparent; font-size:16px; }
-.search input:focus { outline:none; }
-.primary,.secondary,.group button { min-height:44px; padding:7px 12px; border:1px solid var(--line); border-radius:10px; line-height:1.2; font-size:13px; font-weight:600; background:white; }
+.primary,.secondary { min-height:44px; padding:7px 12px; border:1px solid var(--line); border-radius:10px; line-height:1.2; font-size:13px; font-weight:600; background:white; }
 .primary { background:var(--ink); border-color:var(--ink); color:white; }
 .primary:hover:enabled { background:#363941; }
-.secondary:hover:enabled,.group button:hover:enabled { border-color:#a7aaa3; }
-.controls { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin:12px 0 6px; }
-.group { display:flex; gap:3px; flex-wrap:wrap; align-items:center; }
-.group button { background:transparent; border-color:transparent; padding-inline:9px; color:var(--muted); }
-.group button[aria-pressed=true] { background:var(--pale); color:var(--ink); }
-#filters { margin:10px 0 4px; column-gap:5px; }
-#filters button { border-radius:0; border-bottom:2px solid transparent; }
-#filters button[aria-pressed=true] { border-bottom-color:var(--ink); background:transparent; }
-.filter-count { margin-left:5px; color:#62665f; font-size:11px; font-variant-numeric:tabular-nums; }
+.secondary:hover:enabled { border-color:#a7aaa3; }
+.controls { display:flex; gap:6px; flex-wrap:wrap; }
 .link-button { min-height:44px; padding:0; border:0; background:none; text-align:left; font-weight:650; }
 .status { display:flex; justify-content:space-between; align-items:center; min-height:32px; color:var(--muted); font-size:13px; }
 .status:empty,[hidden] { display:none!important; }
@@ -91,11 +79,36 @@ h3 { font-size:18px; letter-spacing:-.038em; line-height:1.2; }
 .card-head { display:flex; align-items:center; gap:10px; }
 .card-main { flex:1; min-width:0; }
 .card-stamp { width:39px; height:38px; flex:0 0 39px; font:italic 600 15px Georgia,serif; }
-.badge { display:inline-flex; align-items:center; gap:4px; color:#775126; font-size:11px; font-weight:600; white-space:nowrap; }
-.badge::before { content:"↗"; font-size:16px; font-style:italic; }
-.badge[data-tone=cooling] { color:#505d88; }
-.badge[data-tone=cooling]::before { content:"↘"; }
-.badge[data-tone=new]::before { content:"+"; }
+.contact-tile { width:100%; text-align:left; display:grid; gap:10px; color:var(--ink); background:var(--tint,#f5f5f3); border-color:var(--edge,#deded9); min-height:112px; }
+.contact-tile[data-heat=strong] { --tint:#ffe0cf; --edge:#e7b498; }
+.contact-tile[data-heat=good] { --tint:#ffeac6; --edge:#e5ca9c; }
+.contact-tile[data-heat=light] { --tint:#fff0de; --edge:#ead2b6; }
+.contact-tile[data-heat=cool] { --tint:#deebfd; --edge:#afc9e9; }
+.contact-tile .identity { display:block; font-size:18px; font-weight:670; line-height:1.2; letter-spacing:-.035em; }
+.contact-tile .sub { display:block; line-height:1.25; }
+.contact-tile .reason { margin:0; color:#46494d; }
+.contact-tile .temperature { font-size:12px; color:#35373c; font-weight:650; }
+.contact-tile .card-head { align-items:center; }
+#contact-sheet { width:min(calc(100% - 32px),540px); max-height:min(84dvh,720px); padding:0; background:#fff; color:var(--ink); border:1px solid #dcdedb; border-radius:22px; box-shadow:0 18px 65px #11131830; overscroll-behavior:contain; }
+#contact-sheet::backdrop { background:#16191f54; }
+#contact-sheet .sheet-bar { position:sticky; top:0; z-index:1; display:flex; justify-content:flex-end; padding:7px 9px 0; background:#fff; }
+#close-contact { display:grid; place-items:center; width:44px; height:44px; background:transparent; border:0; border-radius:50%; color:#40434a; font:28px/1 sans-serif; }
+#close-contact:hover { background:var(--surface); }
+#contact-sheet .card { border:0; border-radius:0; box-shadow:none; padding:0 22px 22px; }
+#contact-sheet .card-stamp { width:49px; height:48px; flex-basis:49px; }
+#contact-sheet .identity { font-size:25px; }
+#sheet-status:not(:empty),#sheet-body > .empty { margin:8px 20px 14px; }
+#sheet-body > .secondary { margin:0 20px 16px; }
+#contact-sheet::backdrop { animation:none; }
+.chat-prompt { margin-top:12px; font-size:13px; display:block; }
+.chat-prompt textarea { display:block; width:100%; min-height:88px; margin-top:4px; padding:8px; border:1px solid var(--line); border-radius:8px; font-size:13px; }
+@media (prefers-reduced-motion:no-preference) {
+  #contact-sheet[open] { animation:sheet-in .16s ease-out; }
+  @keyframes sheet-in { from { opacity:.4; transform:translateY(8px); } }
+}
+@media(max-width:530px) {
+  #contact-sheet { margin:auto 0 0; width:100%; max-width:100%; max-height:85dvh; border-radius:20px 20px 0 0; padding-bottom:env(safe-area-inset-bottom,0); }
+}
 .sub:not(:empty) { margin-top:3px; }
 .reason,.signal,.route { margin-top:12px; }
 .route,.legs { display:flex; align-items:center; flex-wrap:wrap; gap:5px; font-size:13px; }
@@ -136,7 +149,6 @@ h3 { font-size:18px; letter-spacing:-.038em; line-height:1.2; }
   .reach-map h2 { flex:1 0 auto; margin:0; white-space:nowrap; }
   .orbits { height:174px; }
   .card { padding:14px; }
-  .search { padding-left:12px; }
   .controls { gap:3px; }
 }
 </style>
@@ -145,37 +157,21 @@ h3 { font-size:18px; letter-spacing:-.038em; line-height:1.2; }
 <main id="gravity">
   <header>
     <p class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.9 1.4L15.6 2.0L17.2 3.0L18.5 4.2L19.6 5.6L20.5 7.1L21.0 8.7L21.2 10.4L21.1 12.0L20.8 13.6L20.2 15.0L19.4 16.3L18.4 17.3L17.2 18.2L15.9 18.8L14.6 19.2L13.3 19.4L12.0 19.3L10.8 18.9L9.7 18.4L8.7 17.8L7.9 16.9L7.2 16.0L6.8 15.0L6.5 14.0L6.5 13.0M20.3 18.9L18.8 20.1L17.2 21.0L15.5 21.6L13.7 21.8L12.0 21.8L10.3 21.4L8.8 20.8L7.4 19.9L6.3 18.8L5.3 17.6L4.6 16.3L4.2 14.8L4.0 13.4L4.1 12.0L4.4 10.7L5.0 9.4L5.7 8.4L6.6 7.5L7.6 6.8L8.7 6.2L9.8 6.0L10.9 5.9L12.0 6.0L13.0 6.3L13.9 6.7M1.9 15.7L1.6 13.8L1.6 12.0L2.0 10.2L2.6 8.6L3.5 7.1L4.7 5.9L6.0 4.8L7.4 4.1L8.9 3.6L10.5 3.4L12.0 3.5L13.4 3.8L14.8 4.4L15.9 5.2L16.9 6.1L17.7 7.2L18.3 8.4L18.6 9.6L18.7 10.8L18.6 12.0L18.3 13.1L17.8 14.1L17.2 15.0L16.4 15.7L15.6 16.3" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="3.5" fill="currentColor"/></svg>Gravity</p>
-    <button id="manage-watches" class="header-action" type="button" disabled>Watch updates</button>
     <h1>Network brief</h1>
   </header>
-  <form class="search" id="search">
-    <svg xmlns="http://www.w3.org/2000/svg" role="presentation" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10.3" cy="10.3" r="6.5"/><path d="m15.4 15.4 5.4 5.4" stroke-linecap="round"/></svg>
-    <input type="search" aria-label="Find a person" id="person-search" placeholder="Name or LinkedIn URL" maxlength="300">
-    <button class="primary" type="submit" id="find-person" disabled>Find person</button>
-  </form>
   <div class="controls">
-    <div class="group" role="group" aria-label="Review period" id="period">
-      <button type="button" data-window="7" aria-pressed="false">7 days</button>
-      <button type="button" data-window="30" aria-pressed="true">30 days</button>
-      <button type="button" data-window="90" aria-pressed="false">90 days</button>
-    </div>
-    <div class="group">
-      <button class="secondary" type="button" id="email-network" aria-pressed="false" disabled>My email network</button>
-      <button class="secondary" type="button" id="back" hidden>Back to network</button>
-      <button class="secondary" type="button" id="refresh" disabled>Refresh</button>
-      <button class="secondary" type="button" id="cancel" hidden>Cancel</button>
-    </div>
-  </div>
-
-  <div class="group" role="group" aria-label="Filter network changes" id="filters" hidden>
-    <button type="button" data-filter="all" aria-pressed="true">All</button>
-    <button type="button" data-filter="news" aria-pressed="false">News</button>
-    <button type="button" data-filter="warmer" aria-pressed="false">Warmer</button>
-    <button type="button" data-filter="cooling" aria-pressed="false">Cooling</button>
+    <button class="secondary" type="button" id="back" hidden>Back to network</button>
+    <button class="secondary" type="button" id="refresh" hidden disabled>Retry</button>
+    <button class="secondary" type="button" id="cancel" hidden>Cancel</button>
   </div>
   <p id="status" class="status" role="status" aria-live="polite">Connecting to Gravity…</p>
   <div id="body" aria-live="polite" aria-busy="true"></div>
 </main>
+<dialog id="contact-sheet" aria-label="Contact details">
+  <div class="sheet-bar"><button type="button" id="close-contact" aria-label="Close contact" autofocus>×</button></div>
+  <div id="sheet-body"></div>
+  <p id="sheet-status" class="status" role="status" aria-live="polite"></p>
+</dialog>
 <script>
 "use strict";
 const byId = (id) => document.getElementById(id);
@@ -199,7 +195,10 @@ function resumeMail() {
 document.addEventListener("visibilitychange", resumeMail);
 window.addEventListener("focus", resumeMail);
 let activeRequest = null;
-let selectedFilter = "all";
+const sheet = byId("contact-sheet");
+const sheetBody = byId("sheet-body");
+let sheetRead = null;
+let sheetTrigger = null;
 let draftPending = false;
 let initialTimer;
 let ignoreInitialResult = false;
@@ -251,8 +250,9 @@ function button(label, onClick, className = "secondary") {
 }
 
 function setStatus(message, error = false) {
-  status.textContent = message;
-  status.dataset.error = String(error);
+  const target = sheet.open ? byId("sheet-status") : status;
+  target.textContent = message;
+  target.dataset.error = String(error);
 }
 
 function setLoading(active) {
@@ -264,25 +264,20 @@ function setLoading(active) {
 function syncControls() {
   const emailView = currentArgs.connected_mail === true;
   byId("refresh").disabled = !ready || activeRequest !== null;
-  byId("refresh").textContent = emailView ? "Check again" : "Refresh";
-  byId("email-network").disabled = !ready;
-  byId("email-network").setAttribute("aria-pressed", String(emailView));
-  byId("find-person").disabled = !ready;
-  byId("manage-watches").disabled = !ready;
+  byId("refresh").hidden = !emailView;
+  byId("refresh").textContent = emailView ? "Check again" : "Retry";
   byId("back").hidden = !currentArgs.person && !emailView;
   byId("back").textContent = currentArgs.person && returnToEmail ? "Back to email network" : "Back to network";
-  byId("period").querySelectorAll("button").forEach((node) => {
-    node.setAttribute("aria-pressed", String(Number(node.dataset.window) === currentArgs.window));
-    node.disabled = !ready;
-  });
 }
 
 function showError(message, cleared = false) {
   if (cleared) {
+    byId("gravity").hidden = false;
     current = undefined;
     render();
   }
   setStatus(message, true);
+  byId("refresh").hidden = false;
   byId("refresh").textContent = "Retry";
 }
 
@@ -328,13 +323,14 @@ window.addEventListener("message", (event) => {
   } else if (message.method === "ui/notifications/tool-cancelled" && !ignoreInitialResult) {
     clearTimeout(initialTimer);
     setLoading(false);
-    setStatus("Request cancelled. Refresh to try again.");
+    showError("Request cancelled. You can retry.");
   } else if (message.method === "ui/notifications/host-context-changed") {
     applyHostContext(message.params);
   } else if (message.method === "ui/resource-teardown" && "id" in message) {
     clearTimeout(initialTimer);
     send({ id: message.id, result: {} });
     disposed = true;
+    closeContact();
     for (const entry of requests.values()) entry.reject(new Error("Panel closed"));
     requests.clear();
   }
@@ -352,6 +348,14 @@ function acceptResult(result) {
     showError("This Gravity connection could not return your email network. Check again after updating the connection.", true);
     return;
   }
+  if (data.view === "choices" || data.view === "empty") {
+    // The host presents lookup results as conversation text. Leave an existing
+    // brief on screen. A fresh lookup has no visual result to display.
+    if (!current) byId("gravity").hidden = true;
+    setStatus("");
+    return;
+  }
+  byId("gravity").hidden = false;
   current = data;
   if ([7, 30, 90].includes(data.window)) currentArgs = { ...currentArgs, window: data.window };
   if (data.view === "connected_mail") {
@@ -365,6 +369,7 @@ function acceptResult(result) {
 
 async function load(args) {
   if (!ready) return;
+  closeContact();
   pendingMailReturn = false;
   const fromEmail = Boolean(args.person && (currentArgs.connected_mail || returnToEmail));
   ignoreInitialResult = true;
@@ -424,7 +429,6 @@ function appendMove(parent, move) {
 
 const chatRequest = {
   approach: "Draft a short outreach approach in this chat",
-  post: "Draft a useful public post in this chat based only on verified public material",
   intro: "Draft a short introduction request in this chat",
   call: "Draft a 20-second call opener and one discovery question in this chat. If the evidence does not justify reaching out, say what to verify first"
 };
@@ -461,20 +465,6 @@ function canDraftCall(move, signals) {
   return move.kind !== "already_asked" && (["message_direct", "warm_message"].includes(move.kind) || hasPublicSignal(signals));
 }
 
-function matchesFilter(person, filter) {
-  return filter === "all" || (filter === "news" ? person.signals.length > 0 : person.direction === filter);
-}
-
-function updateFilterCounts(people) {
-  byId("filters").querySelectorAll("button").forEach((item) => {
-    const label = { all: "All", news: "News", warmer: "Warmer", cooling: "Cooling" }[item.dataset.filter];
-    const count = people.filter((person) => matchesFilter(person, item.dataset.filter)).length;
-    const badge = text("span", count, "filter-count");
-    badge.setAttribute("aria-hidden", "true");
-    item.replaceChildren(label, badge);
-  });
-}
-
 function makeStamp(name, identity, className) {
   const words = name.replace(/\s*\([^)]*\)\s*$/u, "").trim().split(/\s+/u);
   const initials = [words[0], ...(words.length > 1 ? [words.at(-1)] : [])]
@@ -486,94 +476,131 @@ function makeStamp(name, identity, className) {
   return stamp;
 }
 
-function postIdeaAction(foot, card, subject) {
-  const section = text("section", null, "intro-draft");
-  section.hidden = true;
-  const label = text("label", "Example post for X");
-  const editor = document.createElement("textarea");
-  editor.maxLength = 2000;
-  editor.setAttribute("aria-label", label.textContent);
-  editor.value = "Before a product demo, try asking: “What did you do the last time this problem came up?” A real example tells you more than a wish list. What question gets you the most useful answer?";
-  label.append(editor);
-  const note = text("p", "An evergreen sales topic. Edit it for the people you want to reach.", "sub");
-  const actions = text("div", null, "card-foot");
-  const launch = button("What should I post?", () => {
-    section.hidden = !section.hidden;
-    launch.setAttribute("aria-expanded", String(!section.hidden));
-    if (!section.hidden) editor.focus();
-  }, "primary");
-  launch.setAttribute("aria-expanded", "false");
-  const tailor = button("Tailor in ChatGPT", async () => {
-    if (draftPending || !editor.value.trim()) return;
+function postAction(foot, card, subject) {
+  const area = text("div");
+  card.append(area);
+  const trigger = button("What should I post?", async () => {
+    if (draftPending) return;
+    const id = subject.id || subject.prospectId;
+    const reference = id ? (subject.id ? " Gravity person ID " : " Gravity board buyer ID ") + JSON.stringify(id) + "." : "";
+    const prompt = "Suggest a useful public post for X for my target audience." + reference
+      + " Use verified public professional sources if available. If none are available, draft an evergreen idea and say so."
+      + " Keep private names, contact details, messages and relationship history out of the public draft. Draft here in chat only. Do not publish or save.";
     draftPending = true;
-    tailor.disabled = true;
+    trigger.disabled = true;
+    area.replaceChildren();
     try {
-      const reference = subject.id ? "Gravity person ID " + JSON.stringify(subject.id)
-        : subject.prospectId ? "Gravity board buyer ID " + JSON.stringify(subject.prospectId) : "";
-      const context = reference ? " Check for verified public professional work by " + reference + "." : "";
-      const prompt = "Help me refine this public post for X." + context
-        + " Use only verified public material for claims about a person. If none is available, keep the idea evergreen."
-        + " Keep names, private contact details, relationship evidence, and routes out of the post."
-        + " Draft in chat only. Do not publish or save it. My editable draft: " + JSON.stringify(editor.value.trim());
-      const result = await request("ui/message", {role:"user",content:[{type:"text",text:prompt}]}).promise;
-      if (result?.isError) throw Error("Chat unavailable");
-      setStatus("Draft opened in this chat.");
+      if (typeof window.openai?.sendFollowUpMessage === "function") {
+        await window.openai.sendFollowUpMessage({prompt});
+      } else {
+        const response = await request("ui/message", {role:"user",content:[{type:"text",text:prompt}]}).promise;
+        if (response?.isError) throw Error("Message declined");
+      }
+      if (trigger.isConnected && !disposed) setStatus("Continue in the conversation.");
     } catch {
-      setStatus("ChatGPT could not open this draft. You can still edit it here.", true);
+      if (!trigger.isConnected || disposed) return;
+      const label = text("label", "Copy this request into the conversation", "chat-prompt");
+      const field = document.createElement("textarea");
+      field.readOnly = true;
+      field.value = prompt;
+      label.append(field);
+      area.append(label);
+      field.focus();
+      field.select();
+      setStatus("ChatGPT could not open this request.", true);
     } finally {
       draftPending = false;
-      tailor.disabled = !editor.value.trim();
+      trigger.disabled = false;
     }
   }, "primary");
-  editor.addEventListener("input", () => { tailor.disabled = draftPending || !editor.value.trim(); });
-  actions.append(tailor);
-  section.append(note, label, actions);
-  foot.prepend(launch);
-  card.append(section);
+  foot.prepend(trigger);
+}
+
+function cardHeat(person) {
+  const strength = person.route?.label;
+  if (!["strong", "good", "light"].includes(strength)) return "unknown";
+  if (person.direction === "cooling") return "cool";
+  return person.direction === "warmer" ? strength : "unknown";
 }
 
 function renderRow(person) {
-  const card = text("article", null, "card");
-  const head = text("div", null, "card-head");
-  const identity = text("div", null, "card-main");
-  identity.append(text("h3", person.name, "identity"), text("p", [person.title, person.company].filter(Boolean).join(" · "), "sub"));
+  const tile = button("", (event) => openContact(person, event.currentTarget), "card contact-tile");
+  tile.dataset.heat = cardHeat(person);
+  tile.setAttribute("aria-label", "Open " + person.name);
+  tile.setAttribute("aria-haspopup", "dialog");
+  const head = text("span", null, "card-head");
+  const identity = text("span", null, "card-main");
+  identity.append(text("span", person.name, "identity"), text("span", [person.title, person.company].filter(Boolean).join(" · "), "sub"));
   head.append(makeStamp(person.name, person.personId || person.prospectId, "card-stamp"), identity);
-  if (["warmer", "cooling", "new"].includes(person.direction)) {
-    const label = { warmer: "Warmer", cooling: "Cooling", new: "New connection" }[person.direction];
-    const badge = text("span", label, "badge");
-    badge.dataset.tone = person.direction;
-    head.append(badge);
-  }
-  card.append(head);
-  if (person.reason) card.append(text("p", person.reason, "reason"));
-  if (person.route) {
-    const route = text("div", null, "route");
-    if (person.route.kind === "direct") {
-      route.append(text("b", person.route.label[0].toUpperCase() + person.route.label.slice(1) + " connection"));
-    } else {
-      route.append(text("b", "Via " + person.route.who), text("span", "· " + person.route.label));
-    }
-    card.append(route);
-  }
-  person.signals.forEach((signal) => appendSignal(card, signal));
-  appendMove(card, person.move);
-  const foot = text("div", null, "card-foot");
-  const subject = { id: person.personId, prospectId: person.prospectId };
-  if (person.personId) foot.append(button(person.route?.kind === "direct" ? "View contact" : "View routes", () => load({ window: current.window, person: person.personId })));
-  if ((subject.id || subject.prospectId) && !["already_asked","keep_warming","review_public_signal","review_route"].includes(person.move.kind)) {
-    foot.append(draftAction("Draft in ChatGPT", "approach", subject));
-  }
-  if (subject.id || subject.prospectId) {
-    if (canDraftCall(person.move, person.signals)) foot.append(draftAction("Draft call opener", "call", subject));
-    if (hasPublicSignal(person.signals)) foot.append(draftAction("Draft a post", "post", subject));
-  }
-  card.append(foot);
-  if (person.route?.kind !== "direct" || ["unknown", "light"].includes(person.route.label) || person.move.kind === "keep_warming") {
-    postIdeaAction(foot, card, subject);
-  }
-  if (!foot.childElementCount) foot.remove();
-  return card;
+  tile.append(head);
+  const strength = person.route?.label || "unknown";
+  const meaning = strength === "unknown" ? "Relationship unknown" : strength[0].toUpperCase() + strength.slice(1) + " connection";
+  const trend = {warmer:"warming",cooling:"cooling",new:"new"}[person.direction];
+  tile.append(text("span", [meaning,trend].filter(Boolean).join(" · "), "temperature"));
+  if (person.reason) tile.append(text("span", person.reason, "reason"));
+  return tile;
 }
+
+// Keep the brief mounted while loading the selected person. The request belongs
+// to this sheet, so closing it cannot cancel an unrelated mailbox or brief read.
+function closeContact() {
+  if (sheetRead !== null) {
+    stopRequest(sheetRead);
+    sheetRead = null;
+  }
+  if (!sheet.open) return;
+  sheet.close();
+  sheetBody.replaceChildren();
+  byId("sheet-status").textContent = "";
+  if (sheetTrigger?.isConnected) sheetTrigger.focus({preventScroll:true});
+  sheetTrigger = null;
+}
+
+async function openContact(person, trigger) {
+  closeContact();
+  sheetTrigger = trigger;
+  sheet.setAttribute("aria-label", person.name);
+  sheet.showModal();
+  byId("close-contact").focus({preventScroll:true});
+  if (!person.personId) {
+    const detail = text("article", null, "card");
+    detail.append(text("h2", person.name, "identity"));
+    if (person.reason) detail.append(text("p", person.reason, "reason"));
+    person.signals.forEach((signal) => appendSignal(detail, signal));
+    appendMove(detail, person.move);
+    const foot = text("div", null, "card-foot");
+    detail.append(foot);
+    const subject = {prospectId:person.prospectId};
+    postAction(foot, detail, subject);
+    if (person.prospectId && canDraftCall(person.move, person.signals)) foot.append(draftAction("Draft call opener", "call", subject));
+    sheetBody.append(detail);
+    return;
+  }
+  setStatus("Opening contact…");
+  const read = request("tools/call", {name:"network_brief",arguments:{window:current.window,person:person.personId}});
+  sheetRead = read.id;
+  try {
+    const response = await read.promise;
+    if (sheetRead !== read.id || !sheet.open || disposed) return;
+    const result = response?.structuredContent;
+    if (response?.isError || result?.view !== "person" || result.person.id !== person.personId) throw Error("Contact unavailable");
+    renderPerson(result, sheetBody);
+    setStatus("");
+  } catch {
+    if (sheetRead !== read.id || !sheet.open || disposed) return;
+    setStatus("This contact could not be opened. Try again.", true);
+    sheetBody.append(button("Retry", () => openContact(person, trigger)));
+  } finally {
+    if (sheetRead === read.id) sheetRead = null;
+  }
+}
+byId("close-contact").addEventListener("click", closeContact);
+sheet.addEventListener("cancel", (event) => { event.preventDefault(); closeContact(); });
+sheet.addEventListener("click", (event) => {
+  if (event.target !== sheet) return;
+  const box = sheet.getBoundingClientRect();
+  if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) closeContact();
+});
 
 function introDraftComposer(person, getRoute, lockRoutes, kind = "intro") {
   const direct = kind === "direct";
@@ -725,7 +752,7 @@ function introDraftComposer(person, getRoute, lockRoutes, kind = "intro") {
   return { launch, section };
 }
 
-function renderPerson(result) {
+function renderPerson(result, target = content) {
   const person = result.person;
   const card = text("article", null, "card");
   const heading = text("div", null, "card-head");
@@ -744,11 +771,9 @@ function renderPerson(result) {
   const foot = text("div", null, "card-foot");
   const subject = { id: person.id };
   appendMove(card, person.move);
-  if (!person.direct || ["unknown", "light"].includes(person.direct.label) || person.move.kind === "keep_warming") {
-    const postActions = text("div", null, "card-foot");
-    card.append(postActions);
-    postIdeaAction(postActions, card, subject);
-  }
+  const postActions = text("div", null, "card-foot");
+  card.append(postActions);
+  postAction(postActions, card, subject);
   result.signals.forEach((signal) => appendSignal(card, signal));
   const routeInputs = [];
   let intro;
@@ -791,12 +816,11 @@ function renderPerson(result) {
   if (intro) foot.append(intro.launch);
   else if (!direct && ["message_direct","reconnect_first","warm_message"].includes(person.move.kind)) foot.append(draftAction("Draft in ChatGPT", "approach", subject));
   if (canDraftCall(person.move, result.signals)) foot.append(draftAction("Draft call opener", "call", subject));
-  if (hasPublicSignal(result.signals)) foot.append(draftAction("Draft a post", "post", subject));
   card.append(foot);
   if (!foot.childElementCount) foot.remove();
   if (direct) card.append(direct.section);
   if (intro) card.append(intro.section);
-  content.append(card);
+  target.append(card);
 }
 
 
@@ -833,7 +857,8 @@ function renderReachMap(people) {
     path.setAttribute("d", "M50 51 Q" + ((50+x)/2+bend) + " " + ((51+y)/2-bend) + " " + x + " " + y);
     path.dataset.route = person.route.kind;
     svg.append(path);
-    const node = button("", () => load({window:current.window, person:person.personId}), "orbit-person");
+    const node = button("", (event) => openContact(person, event.currentTarget), "orbit-person");
+    node.setAttribute("aria-haspopup", "dialog");
     const stamp = makeStamp(person.name, person.personId, "");
     const name = person.name.trim();
     const shortName = Array.from(name).length <= 14 ? name : name.split(/\s+/u)[0];
@@ -911,30 +936,14 @@ function renderEmailNetwork(mail) {
 
 function render() {
   content.replaceChildren();
-  byId("filters").hidden = current?.view !== "brief";
+  closeContact();
   if (!current) return;
   if (current.view === "connected_mail") {
     renderEmailNetwork(current.mail);
-  } else if (current.view === "empty") {
-    const empty = text("section", null, "empty");
-    empty.append(text("p", current.note));
-    const actions = text("div", null, "card-foot");
-    empty.append(actions);
-    postIdeaAction(actions, empty, {});
-    content.append(empty);
-  } else if (current.view === "choices") {
-    content.append(text("h2", "Which person did you mean?", "section-heading"));
-    for (const person of current.people) {
-      const label = [person.name, person.title, person.company].filter(Boolean).join(" · ");
-      const row = text("div", null, "card");
-      row.append(button(label, () => load({ window: current.window, person: person.id }), "link-button"));
-      content.append(row);
-    }
   } else if (current.view === "person") {
     renderPerson(current);
   } else {
-    updateFilterCounts(current.people);
-    const people = current.people.filter((person) => matchesFilter(person, selectedFilter));
+    const people = current.people;
     renderReachMap(people);
     const heading = text("div", null, "section-heading");
     heading.append(text("h2", "People to review"), text("span", people.length + (people.length === 1 ? " person" : " people"), "count"));
@@ -943,59 +952,25 @@ function render() {
     for (const person of people) grid.append(renderRow(person));
     if (people.length) content.append(grid);
     if (!people.length) {
-      const empty = selectedFilter === "all" ? current.note || "No changes in this period." : "No people match this filter.";
+      const empty = current.note || "No changes in this period.";
       content.append(text("p", empty, "empty"));
     }
-    if (people.length && current.note) content.append(text("p", current.note, "notice"));
     for (const notice of current.notices ?? []) content.append(text("p", notice, "notice"));
   }
 }
 
-byId("period").addEventListener("click", (event) => {
-  const period = event.target.closest("button[data-window]");
-  if (period) load({ ...lastArgs, window: Number(period.dataset.window) });
-});
-byId("filters").addEventListener("click", (event) => {
-  const filter = event.target.closest("button[data-filter]");
-  if (!filter) return;
-  selectedFilter = filter.dataset.filter;
-  byId("filters").querySelectorAll("button").forEach((item) => item.setAttribute("aria-pressed", String(item === filter)));
-  render();
-});
-byId("search").addEventListener("submit", (event) => {
-  event.preventDefault();
-  const person = byId("person-search").value.trim();
-  if (!person) {
-    setStatus("Enter a name or LinkedIn URL.", true);
-    byId("person-search").focus();
-  } else {
-    load({ window: currentArgs.window, person });
-  }
-});
 byId("back").addEventListener("click", () => {
-  byId("person-search").value = "";
   load(currentArgs.person && returnToEmail
     ? { window: currentArgs.window, connected_mail: true }
     : { window: currentArgs.window });
 });
-byId("email-network").addEventListener("click", () => load({ window: currentArgs.window, connected_mail: true }));
 byId("refresh").addEventListener("click", () => load(lastArgs));
-byId("manage-watches").addEventListener("click", async () => {
-  const prompt = "Show updates from my Gravity watchlist here. Use the news tool for the last " + currentArgs.window + " days.";
-  try {
-    const result = await request("ui/message", { role: "user", content: [{ type: "text", text: prompt }] }).promise;
-    if (result?.isError) throw new Error("Message unavailable");
-    setStatus("Watch updates requested in this conversation.");
-  } catch {
-    setStatus("In the conversation, ask: “" + prompt + "”");
-  }
-});
 byId("cancel").addEventListener("click", () => {
   if (activeRequest === null) return;
   stopRequest(activeRequest);
   activeRequest = null;
   setLoading(false);
-  setStatus("Request cancelled. Refresh to try again.");
+  showError("Request cancelled. You can retry.");
 });
 
 async function initialize() {
@@ -1029,7 +1004,7 @@ async function initialize() {
     if (typeof ResizeObserver !== "undefined") {
       new ResizeObserver(() => {
         const root = byId("gravity");
-        if (!disposed) send({ method: "ui/notifications/size-changed", params: { width: root.offsetWidth, height: root.offsetHeight } });
+        if (!disposed) send({ method: "ui/notifications/size-changed", params: { width: root.hidden ? document.documentElement.clientWidth : root.offsetWidth, height: root.offsetHeight } });
       }).observe(byId("gravity"));
     }
   } catch {

@@ -1,4 +1,4 @@
-import { toolResult, searchResult, createDraftFixture } from './fixtures.js';
+import { toolResult, createDraftFixture } from './fixtures.js';
 
 const fixtureDraft = createDraftFixture();
 const $ = id => document.getElementById(id);
@@ -11,9 +11,10 @@ state.screens ||= {};
 state.notes ||= [];
 const scenes = { brief: {}, email: { connected_mail: true }, person: { person: 'demo-casey' }, choices: { person: 'Casey' }, empty: { person: 'Unknown' } };
 let frame, revision, screen = '', route, args, result;
-let currentConversation;
+let currentConversation, baseRoute;
 const activeRevisions = {};
-const panelKind = () => $('scene').value === 'starter' ? 'starter' : 'network';
+const params = new URLSearchParams(location.search);
+const openingTurn = { request: 'Who should I try to reach?', answer: 'One audience to test is B2B founders who sell their own product. The map shows relationship evidence. Buyer fit needs evidence about their work.' };
 let generation = 0;
 let nextId = 0, handshake, protocol = '2025-11-25';
 const liveScenes = { brief: {}, email: scenes.email, person: { person: 'James Okafor' }, choices: { person: 'Ledgerline' }, empty: { person: 'Nobody Example Missing' } };
@@ -60,17 +61,16 @@ function option(value, label) {
   return item;
 }
 function showRevisions() {
-  const kind = panelKind();
-  const choices = Object.values(state.revisions).filter(item => (item.kind || 'network') === kind).reverse();
+  const choices = Object.values(state.revisions).reverse();
   $('revision').replaceChildren(...choices.map(item => option(item.revision,
-    item.revision + (item.revision === activeRevisions[kind] ? ' · Current' : ''))));
+    item.revision + (item.revision === activeRevisions.network ? ' · Current' : ''))));
   $('revision').value = revision;
 }
 function showConversation(turn) {
   currentConversation = turn;
   $('conversation').hidden = !turn;
-  $('request').textContent = turn ? 'You: ' + turn.request : '';
-  $('answer').textContent = turn ? 'Gravity: ' + turn.answer : '';
+  $('request').textContent = turn?.request || '';
+  $('answer').textContent = turn?.answer || '';
 }
 function screens() {
   $('history').replaceChildren(option('', 'Live preview'));
@@ -105,10 +105,11 @@ function capture() {
   if (screen) return screen;
   const html = snapshotHTML();
   if (!html) return '';
-  const existing = Object.values(state.screens).find(s => s.revision === revision && s.html === html && s.route === route);
+  const screenRoute = frame.contentDocument.querySelector('dialog[open]') ? route : baseRoute || route;
+  const existing = Object.values(state.screens).find(s => s.revision === revision && s.html === html && s.route === screenRoute);
   if (existing) return existing.id;
   const id = crypto.randomUUID();
-  state.screens[id] = { id, revision, route, html, conversation: currentConversation, time: Date.now() };
+  state.screens[id] = { id, revision, route:screenRoute, html, conversation:currentConversation, time: Date.now() };
   save();
   screens();
   return id;
@@ -148,6 +149,7 @@ function pins() {
   const doc = frame.contentDocument;
   doc?.querySelector('[data-review-pins]')?.remove();
   if (!doc?.body) return;
+  const dialog = doc.querySelector('dialog[open]');
   const layer = doc.createElement('div');
   layer.dataset.reviewPins = '';
   // A note taken on a wider screen keeps its coordinates without widening the panel.
@@ -159,24 +161,20 @@ function pins() {
     marker.textContent = String(state.notes.indexOf(n) + 1);
     marker.setAttribute('aria-label', 'Open review note ' + marker.textContent);
     marker.style.cssText = 'position:absolute;z-index:99999;min-width:19px;height:19px;padding:0 3px;border:1px solid white;border-radius:50%;background:#913b13;color:white;font:600 11px/16px system-ui;box-shadow:0 0 0 1px #913b13;left:' + n.x + 'px;top:' + n.y + 'px;';
+    if (dialog && n.dialogPoint) {
+      marker.style.left = n.dialogPoint.x + 'px';
+      marker.style.top = n.dialogPoint.y + 'px';
+    }
     marker.style.pointerEvents = 'auto';
     marker.style.minHeight = '19px';
-    marker.onclick = () => noteList(n.id);
+    marker.onclick = () => { toggleReview(true); noteList(n.id); };
     layer.append(marker);
   }
-  doc.body.append(layer);
+  (dialog || doc.body).append(layer);
 }
 function attachNotes() {
   const doc = frame.contentDocument;
   const section = doc.getElementById('gravity') || doc.querySelector('main');
-  if (!screen && panelKind() === 'starter') doc.addEventListener('click', event => {
-    if (event.target.closest('#new-search')) {
-      capture();
-      route = 'fixtures/starter';
-      showConversation();
-      delete frame.dataset.snapshot;
-    }
-  },true);
   if (section && !screen) {
     const targetFrame = frame;
     new MutationObserver(() => {
@@ -194,8 +192,12 @@ function attachNotes() {
     const snapshot = capture();
     if (!snapshot) return;
     frame.dataset.snapshot = snapshot;
-    state.notes.push({ id, revision, route, screen: snapshot, element: anchor(e.target), x: Math.round(e.pageX), y: Math.round(e.pageY), text: '', time: Date.now() });
-    save(); noteList(id); pins();
+    const dialog = e.target.closest('dialog[open]');
+    const bounds = dialog?.getBoundingClientRect();
+    const dialogPoint = bounds ? {x:e.clientX - bounds.left + dialog.scrollLeft, y:e.clientY - bounds.top + dialog.scrollTop} : undefined;
+    state.notes.push({id, revision, route:state.screens[snapshot].route, screen:snapshot, element:anchor(e.target),
+      x:Math.round(e.pageX), y:Math.round(e.pageY), dialogPoint, text:'', time:Date.now()});
+    save(); toggleReview(true); noteList(id); pins();
   });
 }
 function mount(snapshot = '') {
@@ -206,11 +208,9 @@ function mount(snapshot = '') {
   $('status').textContent = '';
   const archived = state.screens[screen];
   if (archived) route = archived.route;
-  else if (panelKind() === 'starter') route = 'fixtures/starter';
-  showConversation(archived?.conversation);
+  showConversation(archived?.conversation || (params.has('rehearse') ? openingTurn : null));
   frame = document.createElement('iframe');
-  frame.title = archived ? 'Saved Gravity panel' : panelKind() === 'starter' ? 'Get started with Gravity' : 'Gravity network panel';
-  frame.classList.toggle('starter', panelKind() === 'starter');
+  frame.title = archived ? 'Saved Gravity panel' : 'Gravity network panel';
   const current = frame;
   frame.addEventListener('load', () => {
     if (current !== frame || !frame.contentDocument?.body) return;
@@ -218,7 +218,8 @@ function mount(snapshot = '') {
     if (archived) {
       frame.dataset.ready = 'true';
       frame.dataset.snapshot = screen;
-      if (panelKind() === 'starter') frame.style.height = Math.min(960,Math.max(180,frame.contentDocument.querySelector('main').offsetHeight + 8)) + 'px';
+      const dialog = frame.contentDocument.querySelector('dialog[open]');
+      if (dialog) { dialog.removeAttribute('open'); dialog.showModal(); }
       // Archived panel content is for visual comparison only.
       frame.contentDocument.addEventListener('click', e => { if (!e.target.closest('[data-review-pin]')) e.preventDefault(); }, true);
       pins();
@@ -240,7 +241,6 @@ window.addEventListener('message', async e => {
   if (msg.method === 'ui/initialize') {
     reply({ protocolVersion: msg.params?.protocolVersion || '2026-01-26', hostInfo: { name: 'Gravity local review', version: '1.0.0' }, hostCapabilities: { serverTools: {}, openLinks: {}, message: {} }, hostContext: { theme: 'light' } });
   } else if (msg.method === 'ui/notifications/initialized') {
-    if (panelKind() === 'starter') { frame.dataset.ready = 'true'; return; }
     const ticket = generation;
     send({method:'ui/notifications/tool-input',params:{arguments:args}});
     let data;
@@ -248,21 +248,9 @@ window.addEventListener('message', async e => {
     catch { data = { isError:true, content:[{ type: 'text', text: 'Cannot load the local Gravity demo. Retry the read.' }] }; }
     if (ticket !== generation) return;
     recordRead(args, data);
+    baseRoute = route;
     frame.dataset.ready = 'true';
     notify();
-  } else if (msg.method === 'ui/notifications/size-changed' && panelKind() === 'starter') {
-    const height = Number(msg.params?.height);
-    if (Number.isFinite(height)) frame.style.height = Math.min(960, Math.max(180,height + 8)) + 'px';
-  } else if (msg.method === 'tools/call' && msg.params?.name === 'search_people' && panelKind() === 'starter') {
-    const {company,role} = msg.params.arguments;
-    const mode = $('mode').value;
-    $('mode').value = 'normal';
-    if (mode === 'fail') { reply({isError:true,content:[{type:'text',text:'The sample search could not finish.'}]}); return; }
-    capture();
-    route = 'fixtures/starter/search/' + [company,role].map(encodeURIComponent).join('/');
-    showConversation();
-    delete frame.dataset.snapshot;
-    reply(searchResult({company,role}));
   } else if (msg.method === 'tools/call' && msg.params?.name === 'network_brief') {
     capture();
     const mode = $('mode').value;
@@ -301,49 +289,23 @@ window.addEventListener('message', async e => {
   } else if (msg.method === 'notifications/cancelled') {
     clearTimeout(pending.get(msg.params.requestId)); pending.delete(msg.params.requestId);
   } else if (msg.method === 'ui/message' || msg.method === 'ui/open-link') {
-    if (msg.method === 'ui/message' && panelKind() === 'starter') {
-      const mode = $('mode').value;
-      $('mode').value = 'normal';
-      if (mode === 'decline') { reply({ isError: true }); return; }
-      if (mode === 'fail') {
-        send({ id:msg.id, error:{ code:-32000, message:'Mock host declined the message.' } });
-        return;
-      }
-      capture();
-      const request = (msg.params.content || []).map(x => x.text || '').join(' ');
-      if (request.includes('connected_mail')) {
-        reply({});
-        $('scene').value = 'email';
-        sceneChanged();
-        return;
-      }
-      if (request.includes('name or LinkedIn URL')) {
-        reply({});
-        $('scene').value = 'brief';
-        sceneChanged();
-        return;
-      }
-      if (request === 'Who do I know in sales at Stripe?' || request.includes('Gravity search_people with')) {
-        let query = {company:'Stripe',role:'Sales'};
-        if (request.includes('Gravity search_people with')) {
-          try { query = JSON.parse(request.slice(request.indexOf('{'),request.lastIndexOf('}')+1)); } catch {}
-        }
-        reply({});
-        route = 'fixtures/starter/search/' + [query.company,query.role].map(encodeURIComponent).join('/');
-        send({method:'ui/notifications/tool-result',params:searchResult(query)});
-        showConversation({request,answer:'These results use the fictional people in the review sample.'});
-        return;
-      }
-      const history = request.includes('six months');
-      route = 'fixtures/starter/' + (history ? 'history' : 'draft');
-      showConversation({ request, answer: history
-        ? 'The fictional six-month sample contains one work contact. Simon Park at Paper Kite appears on a September 17 calendar entry. Check the meeting notes for a next step. You can also ask to look back two years.'
-        : 'Who would you like to reach, and what would you like to ask them?' });
-      delete frame.dataset.snapshot;
+    if (msg.method === 'ui/open-link') {
+      $('status').textContent = 'Selected link: ' + msg.params.url;
       reply({});
       return;
     }
-    $('status').textContent = msg.method === 'ui/message' ? 'Draft request in mock chat: ' + (msg.params.content || []).map(x => x.text || '').join(' ') : 'Source selected: ' + msg.params.url;
+    if ($('mode').value === 'decline' || $('mode').value === 'fail') {
+      $('mode').value = 'normal';
+      reply({isError:true});
+      return;
+    }
+    const prompt = (msg.params.content || []).map(item => item.text || '').join(' ');
+    const isPost = /\bpost\b/i.test(prompt);
+    showConversation(isPost ? {
+      request:'What should I post?',
+      answer:'Before a product demo, try asking: “What did you do the last time this problem came up?” A real example tells you more than a wish list. What question gets you the most useful answer?'
+    } : {request:prompt,answer:'The connected plugin continues this request in ChatGPT.'});
+    if (window.matchMedia('(max-width:660px)').matches) $('conversation').scrollIntoView({block:'start'});
     reply({});
   } else if (msg.id !== undefined) {
     send({ id: msg.id, error: { code: -32601, message: 'Unsupported review action' } });
@@ -352,14 +314,11 @@ window.addEventListener('message', async e => {
 function sceneChanged() {
   handshake = undefined;
   capture();
-  revision = activeRevisions[panelKind()];
+  revision = activeRevisions.network;
   showRevisions();
-  for (const item of $('mode').options) {
-    item.hidden = panelKind() === 'starter' ? !['normal', 'fail', 'decline'].includes(item.value) : item.value === 'decline';
-  }
   $('mode').value = 'normal';
-  $('data-source').hidden = panelKind() === 'starter' || $('provider').options.length === 1;
   setFixture(selectedArgs());
+  baseRoute = '';
   mount();
 }
 $('provider').onchange = $('scene').onchange = sceneChanged;
@@ -370,21 +329,25 @@ $('history').onchange = () => {
   if (!requested) setFixture(selectedArgs());
   mount(requested);
 };
+function toggleReview(open) {
+  $('review-tools').hidden = !open;
+  $('review-toggle').setAttribute('aria-expanded', String(open));
+}
+$('review-toggle').onclick = () => toggleReview($('review-tools').hidden);
+$('close-review').onclick = () => { toggleReview(false); $('review-toggle').focus(); };
+$('hide-chat').onclick = () => showConversation(null);
+document.body.classList.toggle('film',params.has('film'));
 try {
-  const [current, starter] = await Promise.all(['panel.json', 'starter.json'].map(async path => {
-    const response = await fetch(new URL(path, base));
-    if (!response.ok) throw Error(await response.text());
-    return response.json();
-  }));
+  const response = await fetch(new URL('panel.json',base));
+  if (!response.ok) throw Error(await response.text());
+  const current = await response.json();
   if (current.hasGravityServer) {
     $('provider').prepend(option('mcp', 'Gravity demo'), option('sandbox', 'Draft sandbox'));
     $('provider').value = 'mcp';
     $('data-source').hidden = false;
   }
-  for (const [kind, resource] of Object.entries({ network: current, starter })) {
-    state.revisions[resource.revision] ||= { ...resource, kind, time: Date.now() };
-    activeRevisions[kind] = resource.revision;
-  }
+  state.revisions[current.revision] ||= {...current,kind:'network',time:Date.now()};
+  activeRevisions.network = current.revision;
   save();
   const requestedScene = new URLSearchParams(location.search).get('scene');
   if (requestedScene && [...$('scene').options].some(item => item.value === requestedScene)) $('scene').value = requestedScene;

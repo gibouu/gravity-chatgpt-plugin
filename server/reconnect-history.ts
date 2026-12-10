@@ -136,7 +136,7 @@ export function registerReconnectHistory(server: McpServer, ctx: ToolContext) {
       const result = await reconnectHistory(ctx, months);
       const lines = result.people.map(p => `${p.name} · ${p.lastEvidence.date}: ${p.lastEvidence.text} ${p.nextAction}`);
       const text = [`Records from ${result.window.from} through ${result.window.through} (UTC).`,
-        ...lines, ...(lines.length ? [] : ["No eligible contacts were found."]), result.note].join("\n");
+        ...lines, ...(lines.length ? [] : ["No eligible contacts were found in these records. Explain the observed coverage in chat. Offer the longer window only for a sparse six-month search and wait for the user to choose it."]), result.note].join("\n");
       return { content: [{ type: "text", text }], structuredContent: result };
     } catch {
       return { isError: true, content: [{ type: "text", text: "Gravity could not read your stored relationship history. Try again." }] };

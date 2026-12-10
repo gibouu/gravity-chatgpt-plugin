@@ -207,7 +207,7 @@ function briefText(result: Brief): string {
     return result.mail.people.map((person) => person.name).join("\n");
   }
   if (result.view === "empty") return result.note;
-  if (result.view === "choices") return ["Which person did you mean?", ...result.people.map((p) => [p.name, p.title, p.company, p.id].filter(Boolean).join(" · "))].join("\n");
+  if (result.view === "choices") return ["Ask which person the user means in chat.", ...result.people.map((p) => [p.name, p.title, p.company].filter(Boolean).join(" · "))].join("\n");
   if (result.view === "person") {
     const p = result.person;
     return [
@@ -234,7 +234,10 @@ function briefText(result: Brief): string {
 }
 
 export function registerNetworkBrief(server: McpServer, ctx: ToolContext) {
-  const meta = { ui: { prefersBorder: true, csp: { connectDomains: [], resourceDomains: [] } } };
+  const meta = {
+    ui: { prefersBorder: true, csp: { connectDomains: [], resourceDomains: [] } },
+    "openai/ui": { availableDisplayModes: ["inline", "fullscreen"], preferredDisplayMode: "fullscreen" },
+  };
   server.registerResource("Gravity network brief", NETWORK_BRIEF_URI, { mimeType, _meta: meta }, async () => ({
     contents: [{
       uri: NETWORK_BRIEF_URI,
@@ -247,7 +250,7 @@ export function registerNetworkBrief(server: McpServer, ctx: ToolContext) {
     "network_brief",
     {
       title: "Gravity Network Brief",
-      description: "Review changes in your Gravity network and dated news about people you already watch. Set connected_mail to see people verified from your own connected mailbox. When you supply a person, compare the relationship on each leg of their visible routes. Read-only.",
+      description: "Review changes in your Gravity network and dated news about people you already watch. Open the reach map and contact details in the panel. Discuss the customer profile, questions, and post drafts in chat. For an unresolved name or LinkedIn URL, use who_knows in chat first. Supply the matched person ID for their visual detail. Set connected_mail for mailbox status and verified contacts. Read-only.",
       inputSchema: {
         window: z.union([z.literal(7), z.literal(30), z.literal(90)]).optional().describe("Days to review. Defaults to 30."),
         person: z.string().trim().min(1).max(300).optional().describe("Optional person ID, name or LinkedIn URL for relationship routes."),

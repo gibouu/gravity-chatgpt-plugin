@@ -8,7 +8,7 @@ import { readStartPanel, START_RESOURCE, START_TOOL, START_URI, startResult } fr
 export function guestServer(challenge: string, onAuthRequired: () => void) {
   const server = new Server({ name: "gravity", version: "0.3.0" }, {
     capabilities: { tools: {}, resources: {} },
-    instructions: "Start with start_gravity for a first visit. Draft in the conversation from information the user chooses to share. Gravity account tools require the user's own connected account.",
+    instructions: "Use start_gravity for an open-ended first visit and continue the recommendation in chat from the context already available. Gravity account tools require the user's own connected account.",
   });
   server.setRequestHandler(ListToolsRequestSchema, async () => ({ tools: await toolDescriptors() }));
   server.setRequestHandler(ListResourcesRequestSchema, () => ({ resources: [START_RESOURCE] }));
@@ -21,7 +21,7 @@ export function guestServer(challenge: string, onAuthRequired: () => void) {
   server.setRequestHandler(CallToolRequestSchema, async ({ params }) => {
     if (params.name === START_TOOL) {
       if (Object.keys(params.arguments ?? {}).length) throw new McpError(ErrorCode.InvalidParams, "Start Gravity takes no arguments.");
-      return startResult();
+      return startResult("guest");
     }
     if (!(await toolDescriptors()).some(tool => tool.name === params.name)) {
       throw new McpError(ErrorCode.MethodNotFound, "Unknown Gravity tool.");
