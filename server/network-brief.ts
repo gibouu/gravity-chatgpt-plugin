@@ -19,7 +19,7 @@ const maxPaths = 4;
 
 type Move = { kind: string; title: string; why: string };
 type ExploreScope = { company?: string; role?: string; band?: "warm" | "cool" | "unknown" };
-type BriefOptions = ExploreScope & { window?: TrendWindow; person?: string; connected_mail?: boolean; explore?: boolean; offset?: number };
+type BriefOptions = ExploreScope & { window?: TrendWindow; person?: string; connected_mail?: boolean; explore?: boolean; draft_text?: string; offset?: number };
 type Subject = { personId: string | null; prospectId: string | null };
 type Route = Pick<TrendDoor, "via" | "label" | "who">;
 type Recommendation = { bestDoor: Route | null; move: Move };
@@ -173,11 +173,14 @@ async function exploreNetwork(ctx: ToolContext, window: TrendWindow, offset: num
     notices: [], note: null };
 }
 
-export async function networkBrief(rawContext: ToolContext, { window = 30, person, connected_mail, explore, offset = 0, company, role, band }: BriefOptions) {
+export async function networkBrief(rawContext: ToolContext, { window = 30, person, connected_mail, draft_text, explore, offset = 0, company, role, band }: BriefOptions) {
   let prospects: ReturnType<ToolContext["prospects"]> | undefined;
   const ctx = withCachedNetwork({ ...rawContext, prospects: () => (prospects ??= rawContext.prospects()) });
 
-  if (connected_mail) return connectedMail(ctx, window);
+  if (draft_text !== undefined && !person) {
+    return { view: "empty" as const, window, note: "Choose a person before reviewing this draft." };
+  }
+  if (connected_mail && draft_text === undefined) return connectedMail(ctx, window);
 
   if (person) {
     try {
@@ -199,6 +202,7 @@ export async function networkBrief(rawContext: ToolContext, { window = 30, perso
           })),
         },
         signals: signals.slice(0, maxSignals).map(safeSignal),
+        ...(draft_text === undefined ? {} : { draftText: draft_text }),
       };
     } catch (error) {
       if (error instanceof SeveralMatches) return { view: "choices" as const, window, people: error.people };
@@ -303,7 +307,7 @@ export function registerNetworkBrief(server: McpServer, ctx: ToolContext) {
     "network_brief",
     {
       title: "Gravity Network Brief",
-      description: "Review changes in your Gravity network and dated news about people you already watch. Open the reach map and contact details in the panel. Discuss the customer profile, questions, and post drafts in chat. For an unresolved name or LinkedIn URL, use who_knows in chat first. Supply the matched person ID for their visual detail. Set explore for the full visible network, optionally filtered by employer, role or connection strength. Set connected_mail for mailbox status and verified contacts. Read-only.",
+      description: "Review changes in your Gravity network and dated news about people you already watch. Open the reach map and contact details in the panel. Discuss the customer profile, questions, and post drafts in chat. For an unresolved name or LinkedIn URL, use who_knows in chat first. Supply the matched person ID for their visual detail. Set explore for the full visible network, optionally filtered by employer, role or connection strength. Set connected_mail for verified mailbox contacts. Supply person and draft_text to review the user's exact words in their contact panel. Read-only.",
       inputSchema: {
         window: z.union([z.literal(7), z.literal(30), z.literal(90)]).optional().describe("Days to review. Defaults to 30."),
         person: z.string().trim().min(1).max(300).optional().describe("Optional person ID, name or LinkedIn URL for relationship routes."),
@@ -313,6 +317,8 @@ export function registerNetworkBrief(server: McpServer, ctx: ToolContext) {
         band: z.enum(["warm", "cool", "unknown"]).optional(),
         offset: z.number().int().nonnegative().optional().describe("Next offset returned by an explorer page."),
         connected_mail: z.boolean().optional().describe("Show the status and verified people from your own connected email account."),
+        draft_text: z.string().max(4000).refine((value) => value.trim().length > 0, "Enter draft text to review.").optional()
+          .describe("Exact user-provided draft text to prefill after resolving person. Preserve whitespace, line breaks and punctuation. Does not save."),
       },
       annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
       _meta: {

@@ -343,6 +343,7 @@ window.addEventListener("message", (event) => {
     retryFilters = null;
     explorerBase = null;
     baseGroups.clear();
+    if (currentArgs.person && typeof args.draft_text === "string") currentArgs.draft_text = args.draft_text;
     returnToEmail = false;
     lastArgs = currentArgs;
     syncControls();
@@ -370,18 +371,24 @@ window.addEventListener("message", (event) => {
 function acceptResult(result) {
   const data = result?.structuredContent;
   if (result?.isError || !data || !["brief", "person", "choices", "empty", "connected_mail"].includes(data.view)) {
+    delete currentArgs.draft_text;
+    delete lastArgs.draft_text;
     const errorText = result?.content?.find((item) => item.type === "text")?.text ?? "";
     const requiresSignIn = /sign in|unauthorized|invalid.token|401|403/i.test(errorText);
     showError(requiresSignIn ? "Reconnect Gravity in ChatGPT, then retry." : "Gravity could not load this view. Try again.", true);
     return;
   }
   if (currentArgs.connected_mail && data.view !== "connected_mail") {
+    delete currentArgs.draft_text;
+    delete lastArgs.draft_text;
     showError("This Gravity connection could not return your email network. Check again after updating the connection.", true);
     return;
   }
   if (data.view === "choices" || data.view === "empty") {
     // The host presents lookup results as conversation text. Leave an existing
     // brief on screen. A fresh lookup has no visual result to display.
+    delete currentArgs.draft_text;
+    delete lastArgs.draft_text;
     if (!current) byId("gravity").hidden = true;
     setStatus("");
     return;
@@ -404,14 +411,22 @@ function acceptResult(result) {
     baseGroups.clear();
     mapFilters = {warmth:"all",org:""};
   }
-  current = data;
+  current = data.view === "person" && typeof data.draftText === "string" ? { ...data } : data;
   if ([7, 30, 90].includes(data.window)) currentArgs = { ...currentArgs, window: data.window };
+  if (data.view === "person" && typeof data.draftText === "string") {
+    currentArgs = { ...currentArgs, person: data.person.id, draft_text: data.draftText };
+  }
   if (data.view === "connected_mail") {
     currentArgs = { window: currentArgs.window, connected_mail: true };
     lastArgs = currentArgs;
   }
   syncControls();
   render();
+  // The user-provided text is a one-time editor seed. Refresh and later
+  // renders must read the stored draft rather than reapplying the old seed.
+  if (current?.view === "person") delete current.draftText;
+  delete currentArgs.draft_text;
+  lastArgs = currentArgs;
   setStatus("");
 }
 
@@ -674,16 +689,16 @@ sheet.addEventListener("click", (event) => {
   if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) closeContact();
 });
 
-function introDraftComposer(person, getRoute, lockRoutes, kind = "intro") {
+function introDraftComposer(person, getRoute, lockRoutes, kind = "intro", initialText = "") {
   const direct = kind === "direct";
   const labelText = direct ? "Direct message" : "Intro draft";
   const section = text("section", null, "intro-draft");
   section.setAttribute("aria-label", direct ? "Direct message draft" : "Introduction draft");
   section.hidden = true;
   let previewRequest = null;
-  let draftText = "";
+  let draftText = initialText;
 
-  const launch = button(direct ? "Draft direct message" : "Draft intro ask", () => begin(), "primary");
+  const launch = button(direct ? "Draft direct message" : "Draft intro ask", () => begin(Boolean(draftText)), "primary");
 
   function show(title, description, error = false) {
     const heading = text("h3", title);
@@ -777,7 +792,8 @@ function introDraftComposer(person, getRoute, lockRoutes, kind = "intro") {
         || typeof result.text !== "string"
         || typeof result.version !== "string" || typeof result.recipient !== "string") {
         show("Gravity draft unavailable", result?.message || "This connection could not preview a draft. You can still draft in chat.", true);
-        actions(fallback(route), button("Refresh draft", () => begin(keepText)), cancel());
+        lockRoutes(false);
+        actions(...(draftText ? [] : [fallback(route)]), button("Refresh draft", () => begin(Boolean(draftText))), cancel());
         return;
       }
       if (!keepText) draftText = result.text;
@@ -786,7 +802,8 @@ function introDraftComposer(person, getRoute, lockRoutes, kind = "intro") {
       if (disposed || !section.isConnected || previewRequest !== read.id) return;
       previewRequest = null;
       show("Gravity draft unavailable", "This connection could not preview a draft. You can still draft in chat.", true);
-      actions(fallback(route), button("Refresh draft", () => begin(keepText)), cancel());
+      lockRoutes(false);
+      actions(...(draftText ? [] : [fallback(route)]), button("Refresh draft", () => begin(Boolean(draftText))), cancel());
     }
   }
 
@@ -799,6 +816,7 @@ function introDraftComposer(person, getRoute, lockRoutes, kind = "intro") {
       if (!response?.isError && result?.outcome === "saved" && typeof (direct ? result.draft_id : result.ask_id) === "string" && result.sent === false) {
         show("Draft saved in Gravity.", "Nothing was sent.");
         draftText = "";
+        actions(button("Reopen saved draft", () => begin(false)));
         return;
       }
       if (["conflict", "unavailable"].includes(result?.outcome)) {
@@ -821,7 +839,7 @@ function introDraftComposer(person, getRoute, lockRoutes, kind = "intro") {
     actions(button("Retry same save", () => save(approved), "primary"));
   }
 
-  return { launch, section };
+  return { launch, section, begin };
 }
 
 function renderPerson(result, target = content, selectedStrength) {
@@ -856,7 +874,7 @@ function renderPerson(result, target = content, selectedStrength) {
     if (source !== "direct" && direct) direct.launch.disabled = locked;
   };
   intro = selected && introDraftComposer(person, () => selected, lockDrafts("intro"));
-  direct = returnToEmail && person.direct && introDraftComposer(person, () => null, lockDrafts("direct"), "direct");
+  direct = person.direct && introDraftComposer(person, () => null, lockDrafts("direct"), "direct", result.draftText ?? "");
   if (person.paths.length) {
     const alternatives = person.direct ? document.createElement("details") : null;
     if (alternatives) {
@@ -892,7 +910,11 @@ function renderPerson(result, target = content, selectedStrength) {
   if (!foot.childElementCount) foot.remove();
   if (direct) card.append(direct.section);
   if (intro) card.append(intro.section);
+  if (typeof result.draftText === "string" && !direct) {
+    card.append(text("p", "This person has no direct relationship available for this message. Choose a verified direct contact to review and save it.", "notice"));
+  }
   target.append(card);
+  if (typeof result.draftText === "string" && direct) void direct.begin(true);
 }
 
 

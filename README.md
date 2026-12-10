@@ -8,6 +8,8 @@ Ask **“Who might buy what I’m building?”** in a conversation about your pr
 
 You can ask for a person, a role at a company, a network brief or an outreach draft directly. Recommendations and drafts appear in chat. Returned people and introduction paths have a visual review panel. Ask **“Show my email network”** to check live contacts from an authorized mailbox. Choose **Connect** in that panel if Gravity asks for mailbox authorization.
 
+You can start a direct draft from a prompt, even before opening the panel: “For Ines Roux, use this exact message: …”. Once Gravity uniquely identifies the person, ChatGPT opens their profile with that text unchanged. If you give only a goal, ChatGPT proposes a message in the appropriate language for you to edit. A saved direct draft requires a verified contact from your connected mailbox. Review the recipient and text, then choose **Preview draft** and **Approve and save** in the panel. The prompt alone does not save or send anything.
+
 To build an initial contact list or writing profile, choose the work sources for this chat. The skill can use available Gmail, Calendar, and CRM tools for bounded reads. It uses original text from your own sent messages for a tone sample when you request it. You can also draft from a goal and details you provide in chat.
 
 Explore the [interactive browser demo](https://gibouu.github.io/gravity-chatgpt-plugin/) with fictional people, or run it locally. Open a person, compare introduction paths, and review an unsent draft.
