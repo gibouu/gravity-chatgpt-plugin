@@ -575,8 +575,8 @@ function postAction(foot, card, subject) {
     if (draftPending) return;
     const id = subject.id || subject.prospectId;
     const reference = id ? (subject.id ? " Gravity person ID " : " Gravity board buyer ID ") + JSON.stringify(id) + "." : "";
-    const prompt = "Suggest a useful public post for X for my target audience." + reference
-      + " Use verified public professional sources if available. If none are available, draft an evergreen idea and say so."
+    const prompt = "Draft one useful LinkedIn or X post for the buyers we discussed." + reference
+      + " Suggest a format to test unless audience evidence supports a preference. Use verified public work or an evergreen topic. Suggest a comment only when you have the original post."
       + " Keep private names, contact details, messages and relationship history out of the public draft. Draft here in chat only. Do not publish or save.";
     draftPending = true;
     trigger.disabled = true;

@@ -154,7 +154,10 @@ try {
   await selects('close-review').click();
   await dialog.getByRole('button',{name:'What should I post?'}).click();
   const fallback = dialog.getByRole('textbox');
-  assert.match(await fallback.inputValue(), /public post for X/);
+  const requestCopy = await fallback.inputValue();
+  assert.match(requestCopy, /LinkedIn or X post/);
+  assert.match(requestCopy, /format to test/);
+  assert.match(requestCopy, /original post/);
   await dialog.getByRole('button',{name:'What should I post?'}).click();
   await see(selects('request'),'What should I post?');
   assert.equal(await dialog.locator('textarea').count(),0);
