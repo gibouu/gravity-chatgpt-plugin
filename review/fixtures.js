@@ -9,13 +9,31 @@ const people = [
   { personId: casey.id, prospectId: null, name: casey.name, title: casey.title, company: casey.company, direction: 'warmer', reason: 'Two recent exchanges with your teammate.', route: { kind: 'intro', who: path.who, label: path.label }, move, signals: [signal] },
   { personId: simon.id, prospectId: null, name: simon.name, title: simon.title, company: simon.company, direction: 'cooling', reason: 'Fewer exchanges this month.', route: { kind: 'direct', label: 'strong' }, move: nextMove, signals: [] },
 ];
-export function toolResult({ window = 30, person, connected_mail = false } = {}) {
+export function searchResult({ company, role }) {
+  const matches = (value, term) => value.toLowerCase().includes(term.trim().toLowerCase());
+  const network = people.filter(person => company.trim() && role.trim()
+    && matches(person.company, company) && matches(person.title, role)).map(person => ({
+      personId:person.personId, name:person.name, title:person.title, company:person.company,
+      route:person.route.kind, via:person.route.who, evidence:person.reason,
+    }));
+  return { structuredContent:{view:'search', company, role, network, outside:[],
+    coverage:'The fictional sample includes Growth at Northline Studio and Partnerships at Paper Kite.'},
+    content:[] };
+}
+export function toolResult({ window = 30, person, connected_mail = false, explore, company, role, band, offset = 0 } = {}) {
   let result;
   const query = String(person || '').trim().toLowerCase();
   if (connected_mail) {
     result = { view: 'connected_mail', window, mail: { state: 'not_connected', people: [] } };
+  } else if (explore) {
+    const rows = people.map(person => ({...person, roleGroup:person.personId === casey.id ? 'marketing' : 'partnerships'}));
+    const visible = rows.filter(p => (!company || p.company === company) && (!role || p.roleGroup === role)
+      && (!band || (['strong','good'].includes(p.route.label) ? 'warm' : p.route.label === 'light' ? 'cool' : 'unknown') === band));
+    result = { view:'brief', explore:true, window, scope:{company,role,band}, total:visible.length,
+      people:visible.slice(offset, offset + 60), nextOffset:null, notices:[], note:null,
+      facets:{companies:rows.map(p => p.company), roles:rows.map(p => p.roleGroup)} };
   } else if (!query) {
-    result = { view: 'brief', window, people, notices: [] };
+    result = { view: 'brief', window, people, exploreAvailable: true, notices: [] };
   } else if (query === 'casey') {
     result = { view: 'choices', window, people: [casey, { id: 'demo-casey-r', name: 'Casey River', title: 'Founder', company: 'Brink' }] };
   } else if ([casey.id, casey.name.toLowerCase()].includes(query)) {

@@ -4,18 +4,23 @@ import { z } from "zod";
 import type { TrendDoor, TrendWindow } from "../network/trend";
 import type { NewsItem } from "../network/watches";
 import { loadNetworkFor } from "../network/pg-store";
+import { selfContactIds } from "../network/self-contact";
+import { sameCompany } from "../network/paths";
+import { roleGroup, roleMatcher } from "./role-matcher";
 import { connectionStatus } from "../sync/store";
 import { NETWORK_BRIEF_HTML } from "./network-brief-panel";
-import { introPaths, news, pathFinder, SeveralMatches, ToolError, visible, warming, withCachedNetwork, type ToolContext } from "./tools";
+import { graphFor, introPaths, news, pathFinder, SeveralMatches, ToolError, visible, warming, withCachedNetwork, type ToolContext } from "./tools";
 
-export const NETWORK_BRIEF_URI = "ui://gravity/network-brief";
+export const NETWORK_BRIEF_URI = "ui://gravity/network-brief-v2";
+const LEGACY_BRIEF_URI = "ui://gravity/network-brief";
 const mimeType = "text/html;profile=mcp-app";
 const maxPeople = 6;
 const maxSignals = 3;
 const maxPaths = 4;
 
 type Move = { kind: string; title: string; why: string };
-type BriefOptions = { window?: TrendWindow; person?: string; connected_mail?: boolean; draft_text?: string };
+type ExploreScope = { company?: string; role?: string; band?: "warm" | "cool" | "unknown" };
+type BriefOptions = ExploreScope & { window?: TrendWindow; person?: string; connected_mail?: boolean; explore?: boolean; draft_text?: string; offset?: number };
 type Subject = { personId: string | null; prospectId: string | null };
 type Route = Pick<TrendDoor, "via" | "label" | "who">;
 type Recommendation = { bestDoor: Route | null; move: Move };
@@ -126,7 +131,50 @@ async function connectedMail(ctx: ToolContext, window: TrendWindow): Promise<Con
   };
 }
 
-export async function networkBrief(rawContext: ToolContext, { window = 30, person, connected_mail, draft_text }: BriefOptions) {
+const explorePageSize = 60;
+const strengthRank = { strong: 0, good: 1, light: 2, unknown: 3 };
+
+function publicName(value?: string) {
+  return value && !value.includes("@") && value.trim().toLowerCase() !== "unknown" ? value.trim() : undefined;
+}
+
+async function exploreNetwork(ctx: ToolContext, window: TrendWindow, offset: number, scope: ExploreScope) {
+  const graph = await graphFor(ctx);
+  const self = await selfContactIds(ctx.db, ctx.account, graph.net, Boolean(ctx.demo));
+  const companies = new Set<string>();
+  const roles = new Set<string>();
+  const matchesRole = scope.role ? roleMatcher(scope.role) : null;
+  const rows = graph.net.contacts.flatMap(contact => {
+    const name = publicName(contact.name);
+    if (!name || self.has(contact.id) || contact.id.includes("@")) return [];
+    const doors = graph.doorsTo(contact.id);
+    const door = doors.find(link => link.via === "you") ?? doors.find(link => publicName(link.memberName));
+    if (!door) return [];
+    const company = publicName(contact.company);
+    const title = publicName(contact.title);
+    const group = roleGroup(title);
+    if (company) companies.add(company);
+    if (group) roles.add(group);
+    if (scope.company && company?.toLowerCase() !== scope.company.toLowerCase() && !sameCompany(company, scope.company)) return [];
+    if (matchesRole && (!title || !matchesRole(title))) return [];
+    const band = door.label === "unknown" ? "unknown" : door.label === "light" ? "cool" : "warm";
+    if (scope.band && band !== scope.band) return [];
+    const direct = door.via === "you";
+    const reason = direct ? (door.lastInteraction ? "Last contact " + door.lastInteraction : "") : "Via " + door.memberName;
+    return [{ personId: contact.id, name, title, company, roleGroup: group,
+      route: { kind: direct ? "direct" : "intro", label: door.label, ...(direct ? {} : { who: door.memberName }) },
+      reason, signals: [] }];
+  });
+  rows.sort((a, b) => strengthRank[a.route.label] - strengthRank[b.route.label]
+    || a.name.localeCompare(b.name) || a.personId.localeCompare(b.personId));
+  const people = rows.slice(offset, offset + explorePageSize);
+  const next = offset + people.length;
+  return { view: "brief" as const, explore: true as const, window, scope, people, total: rows.length,
+    nextOffset: next < rows.length ? next : null, facets: { companies: [...companies].sort(), roles: [...roles].sort() },
+    notices: [], note: null };
+}
+
+export async function networkBrief(rawContext: ToolContext, { window = 30, person, connected_mail, draft_text, explore, offset = 0, company, role, band }: BriefOptions) {
   let prospects: ReturnType<ToolContext["prospects"]> | undefined;
   const ctx = withCachedNetwork({ ...rawContext, prospects: () => (prospects ??= rawContext.prospects()) });
 
@@ -166,6 +214,8 @@ export async function networkBrief(rawContext: ToolContext, { window = 30, perso
     }
   }
 
+  if (explore || company || role || band) return exploreNetwork(ctx, window, offset, { company, role, band });
+
   const [currentNews, warmer, cooling] = await Promise.all([
     news(ctx, { window }),
     warming(ctx, { window, direction: "warmer" }),
@@ -191,7 +241,7 @@ export async function networkBrief(rawContext: ToolContext, { window = 30, perso
   }
   const note = people.length ? currentNews.note : (currentNews.note ?? "No relationship changes in this period.");
   const notices = [...new Set([...currentNews.notices, ...warmer.notices, ...cooling.notices])];
-  return { view: "brief" as const, window, people, note, notices };
+  return { view: "brief" as const, exploreAvailable: true, window, people, note, notices };
 }
 
 type Brief = Awaited<ReturnType<typeof networkBrief>>;
@@ -211,7 +261,7 @@ function briefText(result: Brief): string {
     return result.mail.people.map((person) => person.name).join("\n");
   }
   if (result.view === "empty") return result.note;
-  if (result.view === "choices") return ["Which person did you mean?", ...result.people.map((p) => [p.name, p.title, p.company, p.id].filter(Boolean).join(" · "))].join("\n");
+  if (result.view === "choices") return ["Ask which person the user means in chat.", ...result.people.map((p) => [p.name, p.title, p.company].filter(Boolean).join(" · "))].join("\n");
   if (result.view === "person") {
     const p = result.person;
     return [
@@ -223,6 +273,10 @@ function briefText(result: Brief): string {
       ...result.signals.map(describeSignal),
     ].join("\n");
   }
+  if ("explore" in result) return [
+    result.total + " visible contacts" + (result.scope.company ? " at " + result.scope.company : "") + ".",
+    ...result.people.map(p => [p.name, p.title, p.company, p.route.label].filter(Boolean).join(" · ")),
+  ].join("\n");
   return [
     `Gravity network brief · ${result.window} days`,
     ...result.people.map((p) => [
@@ -238,23 +292,28 @@ function briefText(result: Brief): string {
 }
 
 export function registerNetworkBrief(server: McpServer, ctx: ToolContext) {
-  const meta = { ui: { prefersBorder: true, csp: { connectDomains: [], resourceDomains: [] } } };
-  server.registerResource("Gravity network brief", NETWORK_BRIEF_URI, { mimeType, _meta: meta }, async () => ({
-    contents: [{
-      uri: NETWORK_BRIEF_URI,
-      mimeType,
-      text: NETWORK_BRIEF_HTML,
-      _meta: meta,
-    }],
-  }));
+  const meta = {
+    ui: { prefersBorder: true, csp: { connectDomains: [], resourceDomains: [] } },
+    "openai/ui": { availableDisplayModes: ["inline", "fullscreen"], preferredDisplayMode: "fullscreen" },
+  };
+  for (const [name, uri] of [["Gravity network brief", NETWORK_BRIEF_URI], ["Gravity network brief (legacy)", LEGACY_BRIEF_URI]]) {
+    server.registerResource(name, uri, { mimeType, _meta: meta }, async () => ({
+      contents: [{ uri, mimeType, text: NETWORK_BRIEF_HTML, _meta: meta }],
+    }));
+  }
   server.registerTool(
     "network_brief",
     {
       title: "Gravity Network Brief",
-      description: "Review changes in your Gravity network and dated news about people you already watch. Set connected_mail to see people verified from your own connected mailbox. Supply person and optionally draft_text to open an editable review of that exact text in the person's panel. This tool never saves or sends a draft. Read-only.",
+      description: "Review changes in your Gravity network and dated news about people you already watch. Open the reach map and contact details in the panel. Discuss the customer profile, questions, and post drafts in chat. For an unresolved name or LinkedIn URL, use who_knows in chat first. Supply the matched person ID for their visual detail. Set explore for the full visible network, optionally filtered by employer, role or connection strength. Set connected_mail for verified mailbox contacts. Supply person and draft_text to review the user's exact words in their contact panel. Read-only.",
       inputSchema: {
         window: z.union([z.literal(7), z.literal(30), z.literal(90)]).optional().describe("Days to review. Defaults to 30."),
         person: z.string().trim().min(1).max(300).optional().describe("Optional person ID, name or LinkedIn URL for relationship routes."),
+        explore: z.boolean().optional().describe("Browse the visible network beyond the brief."),
+        company: z.string().trim().min(1).max(200).optional().describe("Current employer to map."),
+        role: z.string().trim().min(1).max(150).optional().describe("Job title or occupational group to map."),
+        band: z.enum(["warm", "cool", "unknown"]).optional(),
+        offset: z.number().int().nonnegative().optional().describe("Next offset returned by an explorer page."),
         connected_mail: z.boolean().optional().describe("Show the status and verified people from your own connected email account."),
         draft_text: z.string().max(4000).refine((value) => value.trim().length > 0, "Enter draft text to review.").optional()
           .describe("Exact user-provided draft text to prefill after resolving person. Preserve whitespace, line breaks and punctuation. Does not save."),

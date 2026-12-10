@@ -35,17 +35,22 @@ describe("Gravity first use inside ChatGPT", () => {
     const args = { name: "start_gravity", arguments: {} };
     const first = await rpc("tools/call", args);
     expect(first.response.status).toBe(200);
-    expect(first.body.result.structuredContent.view).toBe("start");
+    expect(first.body.result.structuredContent).toEqual({view:"start",access:"guest"});
+    expect(first.body.result.content[0].text).toContain("Ask one focused question");
+    expect(first.body.result.content[0].text).toContain("find_buyers");
+    const offered = (await rpc("tools/list")).body.result.tools.find((tool: { name: string }) => tool.name === "start_gravity");
+    expect(offered._meta.ui?.resourceUri).toBeUndefined();
     expect((await rpc("tools/call", args)).body).toEqual(first.body);
     expect((await rpc("tools/call", { name: "start_gravity", arguments: { person: "example" } })).body.error.code).toBe(-32602);
     const list = await rpc("resources/list");
     expect(list.body.result.resources.map((r: { uri: string }) => r.uri)).toEqual([START_URI]);
     const { body } = await rpc("resources/read", { uri: START_URI });
-    const meta = { ui: { prefersBorder: true, csp: { connectDomains: [], resourceDomains: [] } } };
-    expect(list.body.result.resources[0]._meta).toEqual(meta);
-    expect(body.result.contents[0]._meta).toEqual(meta);
-    expect(body.result.contents[0].text).toContain("Draft from this chat");
-    expect(body.result.contents[0].text).toContain("Find a reconnect");
+    expect(body.result.contents[0]._meta).toEqual(list.body.result.resources[0]._meta);
+    expect(body.result.contents[0]._meta["openai/ui"].preferredDisplayMode).toBe("fullscreen");
+    expect(body.result.contents[0].mimeType).toBe("text/html;profile=mcp-app");
+    expect(body.result.contents[0].text).toContain("<main hidden");
+    expect(body.result.contents[0].text).not.toMatch(/<form\b|<input\b|Ask in chat|New search/);
+
   });
 
   it("challenges every private tool, including writes, before accessing a database", async () => {

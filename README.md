@@ -4,13 +4,11 @@ Gravity helps a rep answer three questions in a conversation. Why reach out now?
 
 ## Try it
 
-Choose **Set up Gravity** after installation. On hosts that support onboarding, Setup opens the bundled skill in this conversation or a new one. Start with a person, a company and role, or a writing task. You can also ask for setup on a later visit.
+Ask **“Who might buy what I’m building?”** in a conversation about your product. Gravity uses your saved customer profile when available. ChatGPT can also use the offer, audience and problem already present in the conversation to suggest a likely buyer. It gives its reason and checks available Gravity records for a path. When the audience is unclear, it asks one focused question.
 
-Choose **My email network** to see people from a synced mailbox. On first connection, authorize Gravity and optionally connect Gmail in the same visit. ChatGPT resumes the conversation after authorization. If you need to add a mailbox later, choose **Connect** in the panel. The panel refreshes on return and also has a **Check again** button. Select a verified contact to review the relationship and prepare outreach.
+You can ask for a person, a role at a company, a network brief or an outreach draft directly. Recommendations and drafts appear in chat. Returned people and introduction paths have a visual review panel. Ask **“Show my email network”** to check live contacts from an authorized mailbox. Choose **Connect** in that panel if Gravity asks for mailbox authorization.
 
 You can start a direct draft from a prompt, even before opening the panel: “For Ines Roux, use this exact message: …”. Once Gravity uniquely identifies the person, ChatGPT opens their profile with that text unchanged. If you give only a goal, ChatGPT proposes a message in the appropriate language for you to edit. A saved direct draft requires a verified contact from your connected mailbox. Review the recipient and text, then choose **Preview draft** and **Approve and save** in the panel. The prompt alone does not save or send anything.
-
-Choose a suggested question or type “Find people in sales at Stripe.” Gravity can return up to six visible network matches and three further prospects from its board. **Keep** and **Skip** let you review each person and **Undo** changes a decision. **Review next 5** continues through available matches. Choose **Find more people** for a fresh batch of up to three public professional profiles with source links. ChatGPT compares results with people already shown in this conversation. For a kept Gravity contact, choose a draft or watch when you want one.
 
 To build an initial contact list or writing profile, choose the work sources for this chat. The skill can use available Gmail, Calendar, and CRM tools for bounded reads. It uses original text from your own sent messages for a tone sample when you request it. You can also draft from a goal and details you provide in chat.
 

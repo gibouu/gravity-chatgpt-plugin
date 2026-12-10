@@ -38,8 +38,9 @@ test('serves the public panel on loopback using only Node and local files', {tim
   const starterResponse = await fetch(url + '/starter.json');
   assert.equal(starterResponse.status, 200);
   const starter = await starterResponse.json();
-  assert.match(starter.html, /Draft from this chat/);
-  assert.match(starter.html, /Find a reconnect/);
+  assert.match(starter.html, /<main hidden/);
+  assert.doesNotMatch(starter.html, /<form\b|<input\b|Ask in chat|New search/);
+  assert.match(starter.html, /Person to review/);
   assert.notEqual(starter.revision, panel.revision);
   assert.equal((await fetch(url + '/mcp-sandbox', { method:'POST' })).status, 404);
 });
