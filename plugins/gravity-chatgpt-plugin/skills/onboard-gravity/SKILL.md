@@ -5,7 +5,7 @@ description: Set up Gravity on first use, check the live email network connected
 
 # Set up Gravity
 
-Start with the user's task. If they already asked for salespeople at a company, a reconnect, or a draft, carry out that task immediately. Use the setup flow when the host launches this skill during installation or the user asks to try, set up, or personalize Gravity. It works in a new or existing conversation.
+Start with the user's task. If they already asked for salespeople at a company, a reconnect, or a draft, carry out that task immediately. For a named person's direct message with supplied wording, skip the starter and call `network_brief` with `person` and `draft_text` as described in `plan-outreach`, even when no Gravity panel is open. Preserve that wording exactly. If the user supplied only an objective, compose a proposal in the appropriate language before opening the panel. Opening a panel never saves the draft; follow its preview and approval steps. Use the setup flow when the host launches this skill during installation or the user asks to try, set up, or personalize Gravity. It works in a new or existing conversation.
 
 ## First use
 
