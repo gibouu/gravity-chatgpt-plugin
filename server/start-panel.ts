@@ -56,9 +56,14 @@ buttons.forEach(button => button.addEventListener("click", async () => {
   const prompt = prompts[button.dataset.choice];
   buttons.forEach(item => item.disabled = true);
   try {
-    if (ready) await request("ui/message", { role: "user", content: [{ type: "text", text: prompt }] });
-    else if (typeof window.openai?.sendFollowUpMessage === "function") await window.openai.sendFollowUpMessage({ prompt });
-    else throw Error("No chat host");
+    if (ready) {
+      const result = await request("ui/message", { role: "user", content: [{ type: "text", text: prompt }] });
+      if (result?.isError) throw Error("Host did not deliver the message");
+    } else if (typeof window.openai?.sendFollowUpMessage === "function") {
+      await window.openai.sendFollowUpMessage({ prompt });
+    } else {
+      throw Error("No chat host");
+    }
     status.textContent = "Continue in the conversation.";
   } catch {
     status.textContent = "In the conversation, ask: “" + prompt + "”";

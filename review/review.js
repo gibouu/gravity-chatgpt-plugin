@@ -277,8 +277,10 @@ window.addEventListener('message', async e => {
     clearTimeout(pending.get(msg.params.requestId)); pending.delete(msg.params.requestId);
   } else if (msg.method === 'ui/message' || msg.method === 'ui/open-link') {
     if (msg.method === 'ui/message' && panelKind() === 'starter') {
-      if ($('mode').value === 'fail') {
-        $('mode').value = 'normal';
+      const mode = $('mode').value;
+      $('mode').value = 'normal';
+      if (mode === 'decline') { reply({ isError: true }); return; }
+      if (mode === 'fail') {
         send({ id:msg.id, error:{ code:-32000, message:'Mock host declined the message.' } });
         return;
       }
@@ -304,7 +306,9 @@ function sceneChanged() {
   capture();
   revision = activeRevisions[panelKind()];
   showRevisions();
-  for (const item of $('mode').options) item.hidden = panelKind() === 'starter' && !['normal', 'fail'].includes(item.value);
+  for (const item of $('mode').options) {
+    item.hidden = panelKind() === 'starter' ? !['normal', 'fail', 'decline'].includes(item.value) : item.value === 'decline';
+  }
   $('mode').value = 'normal';
   $('data-source').hidden = panelKind() === 'starter' || $('provider').options.length === 1;
   setFixture(selectedArgs());

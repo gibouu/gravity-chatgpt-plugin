@@ -29,6 +29,7 @@ try {
   await draftFromChat.focus();
   await page.keyboard.press('Enter');
   await see(selects('answer'), 'Who would you like to reach');
+  const draftPrompt = (await selects('request').innerText()).replace(/^You: /, '');
   await findReconnect.click();
   await see(selects('answer'), 'Simon Park');
   await panel.getByRole('heading').click({ button:'right' });
@@ -36,9 +37,15 @@ try {
   const starterNote = await page.evaluate(() => JSON.parse(localStorage.getItem('gravity.panel.review.v1' +
     (new URL('./', location.href).pathname === '/' ? '' : new URL('./', location.href).pathname))).notes.at(-1));
   assert.equal(starterNote.route, 'fixtures/starter/history');
-  await selects('mode').selectOption('fail');
-  await draftFromChat.click();
-  await see(panel.locator('output'), 'In the conversation, ask:');
+  for (const mode of ['fail', 'decline']) {
+    await selects('mode').selectOption(mode);
+    await draftFromChat.click();
+    await see(panel.locator('output'), 'In the conversation, ask:');
+    assert.equal(await panel.locator('output').innerText(), 'In the conversation, ask: “' + draftPrompt + '”');
+    await draftFromChat.click();
+    await see(panel.locator('output'), 'Continue in the conversation.');
+    await see(selects('answer'), 'Who would you like to reach');
+  }
   await page.reload();
   await page.locator('iframe.starter[data-ready="true"]').waitFor();
   await selects('history').selectOption(starterNote.screen);
