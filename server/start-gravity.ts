@@ -14,8 +14,8 @@ export const START_RESOURCE: Resource = {
 
 export function startResult(): CallToolResult {
   return {
-    content: [{ type: "text", text: "Choose Draft from this chat to write a message from a person and goal you share here, or Find a reconnect to review six months of recorded activity in your linked Gravity account. You can draft in chat without linking Gravity." }],
-    structuredContent: { view: "start", choices: ["draft_from_chat", "review_gravity_history"] },
+    content: [{ type: "text", text: "Choose Draft from this chat to write a message from details you share here, Find a reconnect to review six months of activity in your linked Gravity account, or My email network to check the live email source authorized in Gravity. The starter needs no account, and drafting in chat does not link one." }],
+    structuredContent: { view: "start", choices: ["draft_from_chat", "review_gravity_history", "my_email_network"] },
   };
 }
 
@@ -27,7 +27,7 @@ export function registerStartGravity(server: McpServer) {
   server.registerResource(START_RESOURCE.name, START_URI, { mimeType: START_RESOURCE.mimeType, _meta: START_UI_META }, readStartPanel);
   server.registerTool(START_TOOL, {
     title: "Start Gravity",
-    description: "Open Gravity in ChatGPT to choose between drafting from user-selected chat context and reviewing your connected Gravity activity. No account or personal data is needed to open this screen.",
+    description: "Open Gravity in ChatGPT to choose a chat-only draft, a reconnect review, or a live check of the email source authorized in Gravity. No account or personal data is needed to open this screen.",
     inputSchema: {},
     annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
     _meta: { securitySchemes: [{ type: "noauth" }], ui: { resourceUri: START_URI, visibility: ["model", "app"] }, "openai/ui": { entrypoints: [{ type: "thread" }] } },

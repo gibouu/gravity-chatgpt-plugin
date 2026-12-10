@@ -25,6 +25,17 @@ try {
   await panel.getByRole('heading', { name: 'Who do you want to reach?' }).waitFor();
   const draftFromChat = panel.getByRole('button', { name: /Draft from this chat/ });
   const findReconnect = panel.getByRole('button', { name: /Find a reconnect/ });
+  await panel.getByRole('button', { name: /My email network/ }).click();
+  await panel.getByRole('heading', { name:'My email network' }).waitFor();
+  const connect = panel.getByRole('button', {name:'Connect', exact:true});
+  await connect.click();
+  await see(selects('status'), 'https://app.buildgravity.co/connect/email');
+  await see(panel.locator('#status'), 'Return here after authorization');
+  await panel.getByRole('button', { name:'Check again' }).click();
+  await connect.waitFor();
+  assert.equal(await panel.getByText('Casey Vale', {exact:true}).count(), 0);
+  await selects('scene').selectOption('starter');
+  await page.locator('iframe.starter[data-ready="true"]').waitFor();
   if (process.env.GRAVITY_START_SCREENSHOT) await panel.locator('main').screenshot({ path: process.env.GRAVITY_START_SCREENSHOT });
   await draftFromChat.focus();
   await page.keyboard.press('Enter');

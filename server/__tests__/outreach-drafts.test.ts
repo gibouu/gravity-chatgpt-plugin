@@ -3,7 +3,9 @@ import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { Db } from "@/lib/db/client";
 import { ID, seedFixture } from "@/lib/network/__tests__/trend-fixture";
-import { getAccount, setSharing } from "@/lib/network/pg-store";
+import { markNotPerson } from "@/lib/network/not-people";
+import { addFact, getAccount, setSharing } from "@/lib/network/pg-store";
+import { recordConnectedMailEvents } from "@/lib/sync/ingest";
 import { gravityMcpServer } from "../server";
 import { freshDb } from "./helpers";
 
@@ -55,6 +57,40 @@ async function version() {
 const stored = () => db.query<{ id: string; draft: string; status: string }>(
   "select id, draft, status from asks where asker_id = $1 and person_id = $2", [ID.sam, ID.james],
 );
+
+const directRoute = { person_id: ID.ines };
+const directText = "Hi Ines,\n\nI would love to catch up and hear what you are working on.\n\nSam";
+const editedDirectText = "Hi Ines,\n\nCould we catch up next week?\n\nSam";
+const previewDirect = (personId: string = ID.ines) => client.callTool({ name: "preview_direct_outreach_draft", arguments: { person_id: personId } });
+const saveDirect = (version: string, text: string, approved = true) => client.callTool({
+  name: "save_direct_outreach_draft", arguments: { ...directRoute, version, text, approved },
+});
+const storedDirect = () => db.query<{ id: string; draft: string; revision: string }>(
+  "select id, draft, revision::text from direct_outreach_drafts where owner_id = $1 and person_id = $2", [ID.sam, ID.ines],
+);
+
+async function proveDirect() {
+  const today = new Date().toISOString().slice(0, 10);
+  const at = new Date(Date.parse(`${today}T00:00:00Z`) - 4 * 86_400_000).toISOString().slice(0, 10);
+  await db.query(
+    `insert into google_connections (account_id, source, google_sub, google_email, scopes, refresh_token)
+     values ($1, 'gmail', 'sam-google', 'sam@northwind.example', 'gmail.metadata', 'sealed-test-token')`,
+    [ID.sam],
+  );
+  await db.query(
+    `insert into sync_state (account_id, source, identity, last_sync_at)
+     values ($1, 'gmail', 'sam-google', now())`,
+    [ID.sam],
+  );
+  const [event] = await db.query<{ id: string }>(
+    `insert into events (owner_id, person_id, kind, direction, at, source, source_ref)
+     values ($1, $2, 'email', 'in', $3::date, 'mail', 'connected-gmail-ines')
+     returning id::text as id`,
+    [ID.sam, ID.ines, at],
+  );
+  await recordConnectedMailEvents(db, { accountId: ID.sam, source: "gmail", identity: "sam-google" }, [{ eventId: event.id, at }]);
+  await addFact(db, { personId: ID.ines, field: "name", value: "Ines Roux", source: "mail", ownerId: ID.sam });
+}
 
 describe("review and approved save", () => {
   it("makes both tools app-only, previews without saving and requires approval", async () => {
@@ -122,5 +158,70 @@ describe("review and approved save", () => {
     await setSharing(db, ID.lena, "calendar", false);
     expect((await save(current, firstDraft)).structuredContent).toMatchObject({ outcome: "unavailable" });
     expect(await stored()).toEqual([]);
+  });
+});
+
+describe("direct message to a connected email contact", () => {
+  it("requires live own-mail proof and keeps preview read-only", async () => {
+    const { tools } = await client.listTools();
+    expect(tools.find(({ name }) => name === "preview_direct_outreach_draft")).toMatchObject({
+      _meta: { ui: { visibility: ["app"] } }, annotations: { readOnlyHint: true },
+    });
+    expect(tools.find(({ name }) => name === "save_direct_outreach_draft")).toMatchObject({
+      _meta: { ui: { visibility: ["app"] } }, annotations: { readOnlyHint: false, idempotentHint: true },
+    });
+    expect((await previewDirect()).structuredContent).toMatchObject({ outcome: "unavailable" });
+    expect((await previewDirect(ID.james)).structuredContent).toMatchObject({ outcome: "unavailable" });
+    await proveDirect();
+    const preview = await previewDirect();
+    expect(preview.structuredContent).toMatchObject({
+      outcome: "preview", kind: "direct", person_id: ID.ines, recipient: "Ines Roux",
+      text: expect.any(String), version: expect.any(String),
+    });
+    expect(await storedDirect()).toEqual([]);
+    expect(await stored()).toEqual([]);
+    const version = (preview.structuredContent as { version: string }).version;
+    expect((await saveDirect(version, directText, false)).isError).toBe(true);
+    expect((await saveDirect(version, "   ")).isError).toBe(true);
+    expect(await storedDirect()).toEqual([]);
+  });
+
+  it("saves only the approved text in its own table, retries safely, and rejects stale edits", async () => {
+    await proveDirect();
+    const initial = (await previewDirect()).structuredContent as { version: string };
+    const [saved, retry] = await Promise.all([saveDirect(initial.version, directText), saveDirect(initial.version, directText)]);
+    expect(saved.structuredContent).toEqual(retry.structuredContent);
+    expect(saved.structuredContent).toMatchObject({ outcome: "saved", kind: "direct", draft_id: expect.any(String), sent: false });
+    const id = (saved.structuredContent as { draft_id: string }).draft_id;
+    expect(await storedDirect()).toEqual([{ id, draft: directText, revision: "1" }]);
+    expect(await stored()).toEqual([]);
+    expect((await previewDirect()).structuredContent).toMatchObject({ text: directText });
+    expect((await saveDirect(initial.version, editedDirectText)).structuredContent).toMatchObject({ outcome: "conflict" });
+    const fresh = (await previewDirect()).structuredContent as { version: string };
+    expect((await saveDirect(fresh.version, editedDirectText)).structuredContent).toMatchObject({ outcome: "saved", draft_id: id, sent: false });
+    expect(await storedDirect()).toEqual([{ id, draft: editedDirectText, revision: "2" }]);
+  });
+
+  it("rechecks consent and mailbox health, and erases the draft with the owner's mail tie", async () => {
+    await proveDirect();
+    const { version } = (await previewDirect()).structuredContent as { version: string };
+    allowed = false;
+    expect((await saveDirect(version, directText)).structuredContent).toMatchObject({ outcome: "unavailable" });
+    allowed = true;
+    await db.query(
+      "update sync_state set last_error = 'revoked' where account_id = $1 and source = 'gmail' and identity = 'sam-google'",
+      [ID.sam],
+    );
+    expect((await saveDirect(version, directText)).structuredContent).toMatchObject({ outcome: "unavailable" });
+    await db.query(
+      "update sync_state set last_error = null where account_id = $1 and source = 'gmail' and identity = 'sam-google'",
+      [ID.sam],
+    );
+    expect((await saveDirect(version, directText)).structuredContent).toMatchObject({ outcome: "saved" });
+    expect(await markNotPerson(db, ID.sam, ID.ines)).toBe("Ines Roux");
+    // Omar's LinkedIn tie still keeps the person, but Sam's private draft is gone.
+    expect(await db.query("select id from people where id = $1", [ID.ines])).toEqual([{ id: ID.ines }]);
+    expect(await storedDirect()).toEqual([]);
+    expect((await previewDirect()).structuredContent).toMatchObject({ outcome: "unavailable" });
   });
 });

@@ -9,10 +9,12 @@ const people = [
   { personId: casey.id, prospectId: null, name: casey.name, title: casey.title, company: casey.company, direction: 'warmer', reason: 'Two recent exchanges with your teammate.', route: { kind: 'intro', who: path.who, label: path.label }, move, signals: [signal] },
   { personId: simon.id, prospectId: null, name: simon.name, title: simon.title, company: simon.company, direction: 'cooling', reason: 'Fewer exchanges this month.', route: { kind: 'direct', label: 'strong' }, move: nextMove, signals: [] },
 ];
-export function toolResult({ window = 30, person } = {}) {
+export function toolResult({ window = 30, person, connected_mail = false } = {}) {
   let result;
   const query = String(person || '').trim().toLowerCase();
-  if (!query) {
+  if (connected_mail) {
+    result = { view: 'connected_mail', window, mail: { state: 'not_connected', people: [] } };
+  } else if (!query) {
     result = { view: 'brief', window, people, notices: [] };
   } else if (query === 'casey') {
     result = { view: 'choices', window, people: [casey, { id: 'demo-casey-r', name: 'Casey River', title: 'Founder', company: 'Brink' }] };

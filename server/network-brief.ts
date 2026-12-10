@@ -3,6 +3,8 @@ import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod";
 import type { TrendDoor, TrendWindow } from "../network/trend";
 import type { NewsItem } from "../network/watches";
+import { loadNetworkFor } from "../network/pg-store";
+import { connectionStatus } from "../sync/store";
 import { NETWORK_BRIEF_HTML } from "./network-brief-panel";
 import { introPaths, news, pathFinder, SeveralMatches, ToolError, visible, warming, withCachedNetwork, type ToolContext } from "./tools";
 
@@ -13,7 +15,7 @@ const maxSignals = 3;
 const maxPaths = 4;
 
 type Move = { kind: string; title: string; why: string };
-type BriefOptions = { window?: TrendWindow; person?: string };
+type BriefOptions = { window?: TrendWindow; person?: string; connected_mail?: boolean };
 type Subject = { personId: string | null; prospectId: string | null };
 type Route = Pick<TrendDoor, "via" | "label" | "who">;
 type Recommendation = { bestDoor: Route | null; move: Move };
@@ -59,9 +61,76 @@ function briefRow(
   return { personId, prospectId, name, title, company, direction, reason, signals, route: routeOf(recommendation?.bestDoor ?? null), move: recommendation?.move ?? unverifiedMove(signals) };
 }
 
-export async function networkBrief(rawContext: ToolContext, { window = 30, person }: BriefOptions) {
+const mailSources = new Set(["gmail", "outlook", "imap"]);
+const maxMailPeople = 20;
+type MailState = "not_connected" | "syncing" | "needs_attention" | "ready" | "empty";
+type ConnectedMailResult = {
+  view: "connected_mail";
+  window: TrendWindow;
+  mail: {
+    state: MailState;
+    people: { id: string; name: string }[];
+    reason?: "sync_issue" | "provenance_unavailable";
+    note?: string;
+  };
+};
+
+/** Only live mail provenance for the token's own active, healthy connections. */
+async function connectedMail(ctx: ToolContext, window: TrendWindow): Promise<ConnectedMailResult> {
+  const base = { view: "connected_mail" as const, window };
+  if (ctx.demo) return { ...base, mail: { state: "not_connected" as const, people: [] } };
+
+  const today = ctx.today ?? new Date().toISOString().slice(0, 10);
+  const now = ctx.today ? Date.parse(`${today}T12:00:00Z`) : Date.now();
+  const connections = (await connectionStatus(ctx.db, ctx.account.id, now))
+    .filter((connection) => mailSources.has(connection.source));
+  if (!connections.length) return { ...base, mail: { state: "not_connected" as const, people: [] } };
+  const healthy = connections.filter((connection) => connection.lastSyncAt && !connection.lastError && !connection.stalled);
+  if (!healthy.length && connections.some((connection) => connection.lastError || connection.stalled)) {
+    return { ...base, mail: { state: "needs_attention" as const, reason: "sync_issue" as const, people: [] } };
+  }
+  if (!healthy.length) {
+    return { ...base, mail: { state: "syncing" as const, people: [] } };
+  }
+
+  // The view is backed by links to real events and an active connection.
+  // Only IDs of this owner's healthy connections are accepted; imports,
+  // stopped mailboxes, other owners, and legacy events without links stay out.
+  const rows = await ctx.db.query<{ person_id: string }>(
+    `select cm.person_id
+     from connected_mail_people cm
+     where cm.account_id = $1 and cm.source in ('gmail', 'outlook', 'imap')
+       and cm.last_mail_at > $2::date - $3::integer and cm.last_mail_at <= $2::date
+       and cm.connection_id = any($4::text[])
+     group by cm.person_id
+     order by max(cm.last_mail_at) desc, cm.person_id`,
+    [ctx.account.id, today, window, healthy.map((connection) => connection.id)],
+  );
+  const network = rows.length ? await loadNetworkFor(ctx.db, ctx.account.id, { ownOnly: true }) : null;
+  const contacts = new Map(network?.contacts.map((contact) => [contact.id, contact]) ?? []);
+  const people = rows.flatMap(({ person_id }) => {
+    const contact = contacts.get(person_id);
+    const name = contact?.name?.trim();
+    // contactsFrom falls back to an email address when no name fact exists.
+    if (!name || name === "Unknown" || name.includes("@")) return [];
+    return [{ id: person_id, name }];
+  }).slice(0, maxMailPeople);
+  if (people.length) return { ...base, mail: { state: "ready", people } };
+  return {
+    ...base,
+    mail: {
+      state: "empty",
+      people: [],
+      note: "No verified names from a connected mailbox in this period. Older and imported mail is excluded.",
+    },
+  };
+}
+
+export async function networkBrief(rawContext: ToolContext, { window = 30, person, connected_mail }: BriefOptions) {
   let prospects: ReturnType<ToolContext["prospects"]> | undefined;
   const ctx = withCachedNetwork({ ...rawContext, prospects: () => (prospects ??= rawContext.prospects()) });
+
+  if (connected_mail) return connectedMail(ctx, window);
 
   if (person) {
     try {
@@ -128,6 +197,15 @@ function describeSignal(signal: NewsItem) {
 }
 
 function briefText(result: Brief): string {
+  if (result.view === "connected_mail") {
+    if (result.mail.state === "not_connected") return "Use Connect in the My email network panel to authorize your mailbox.";
+    if (result.mail.state === "syncing") return "Your email connection is syncing. Check again shortly.";
+    if (result.mail.state === "needs_attention") return result.mail.reason === "provenance_unavailable"
+      ? (result.mail.note ?? "Mail provenance is unavailable.")
+      : "Gravity reports a problem with your email connection. Use Connect in the My email network panel to review it.";
+    if (result.mail.state === "empty") return result.mail.note ?? `No verified email contacts in the past ${result.window} days.`;
+    return result.mail.people.map((person) => person.name).join("\n");
+  }
   if (result.view === "empty") return result.note;
   if (result.view === "choices") return ["Which person did you mean?", ...result.people.map((p) => [p.name, p.title, p.company, p.id].filter(Boolean).join(" · "))].join("\n");
   if (result.view === "person") {
@@ -169,10 +247,11 @@ export function registerNetworkBrief(server: McpServer, ctx: ToolContext) {
     "network_brief",
     {
       title: "Gravity Network Brief",
-      description: "Review changes in your Gravity network and dated news about people you already watch. When you supply a person, compare the relationship on each leg of their visible routes. Read-only.",
+      description: "Review changes in your Gravity network and dated news about people you already watch. Set connected_mail to see people verified from your own connected mailbox. When you supply a person, compare the relationship on each leg of their visible routes. Read-only.",
       inputSchema: {
         window: z.union([z.literal(7), z.literal(30), z.literal(90)]).optional().describe("Days to review. Defaults to 30."),
         person: z.string().trim().min(1).max(300).optional().describe("Optional person ID, name or LinkedIn URL for relationship routes."),
+        connected_mail: z.boolean().optional().describe("Show the status and verified people from your own connected email account."),
       },
       annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
       _meta: {

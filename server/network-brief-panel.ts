@@ -100,7 +100,7 @@ h3{font-size:16px;letter-spacing:-.025em;line-height:1.25}
 <main id="gravity">
   <header>
     <p class="brand"><span class="brand-mark" aria-hidden="true"></span>Gravity</p>
-    <button id="manage-watches" class="header-action" type="button" disabled>Manage watches</button>
+    <button id="manage-watches" class="header-action" type="button" disabled>Watch updates</button>
     <h1>Network brief</h1>
     <p class="lede">See what changed and who can help you reach someone.</p>
   </header>
@@ -111,6 +111,7 @@ h3{font-size:16px;letter-spacing:-.025em;line-height:1.25}
       <button type="button" data-window="90" aria-pressed="false">90 days</button>
     </div>
     <div class="group">
+      <button class="secondary" type="button" id="email-network" aria-pressed="false" disabled>My email network</button>
       <button class="secondary" type="button" id="back" hidden>Back to network</button>
       <button class="secondary" type="button" id="refresh" disabled>Refresh</button>
       <button class="secondary" type="button" id="cancel" hidden>Cancel</button>
@@ -142,6 +143,15 @@ let ready = false;
 let current;
 let currentArgs = { window: 30 };
 let lastArgs = currentArgs;
+let returnToEmail = false;
+let pendingMailReturn = false;
+function resumeMail() {
+  if (!pendingMailReturn || document.hidden || disposed || !ready || !currentArgs.connected_mail) return;
+  pendingMailReturn = false;
+  if (activeRequest === null) load(currentArgs);
+}
+document.addEventListener("visibilitychange", resumeMail);
+window.addEventListener("focus", resumeMail);
 let activeRequest = null;
 let selectedFilter = "all";
 let draftPending = false;
@@ -206,11 +216,15 @@ function setLoading(active) {
 }
 
 function syncControls() {
+  const emailView = currentArgs.connected_mail === true;
   byId("refresh").disabled = !ready || activeRequest !== null;
-  byId("refresh").textContent = "Refresh";
+  byId("refresh").textContent = emailView ? "Check again" : "Refresh";
+  byId("email-network").disabled = !ready;
+  byId("email-network").setAttribute("aria-pressed", String(emailView));
   byId("find-person").disabled = !ready;
   byId("manage-watches").disabled = !ready;
-  byId("back").hidden = !currentArgs.person;
+  byId("back").hidden = !currentArgs.person && !emailView;
+  byId("back").textContent = currentArgs.person && returnToEmail ? "Back to email network" : "Back to network";
   byId("period").querySelectorAll("button").forEach((node) => {
     node.setAttribute("aria-pressed", String(Number(node.dataset.window) === currentArgs.window));
     node.disabled = !ready;
@@ -255,7 +269,10 @@ window.addEventListener("message", (event) => {
   if (message.method === "ui/notifications/tool-input" && !ignoreInitialResult) {
     initialToolStarted = true;
     const args = message.params?.arguments ?? {};
-    currentArgs = { window: [7, 30, 90].includes(args.window) ? args.window : 30, ...(typeof args.person === "string" && args.person ? { person: args.person } : {}) };
+    currentArgs = { window: [7, 30, 90].includes(args.window) ? args.window : 30 };
+    if (typeof args.person === "string" && args.person) currentArgs.person = args.person;
+    else if (args.connected_mail === true) currentArgs.connected_mail = true;
+    returnToEmail = false;
     lastArgs = currentArgs;
     syncControls();
   } else if (message.method === "ui/notifications/tool-result" && !ignoreInitialResult) {
@@ -279,14 +296,22 @@ window.addEventListener("message", (event) => {
 
 function acceptResult(result) {
   const data = result?.structuredContent;
-  if (result?.isError || !data || !["brief", "person", "choices", "empty"].includes(data.view)) {
+  if (result?.isError || !data || !["brief", "person", "choices", "empty", "connected_mail"].includes(data.view)) {
     const errorText = result?.content?.find((item) => item.type === "text")?.text ?? "";
     const requiresSignIn = /sign in|unauthorized|invalid.token|401|403/i.test(errorText);
     showError(requiresSignIn ? "Reconnect Gravity in ChatGPT, then retry." : "Gravity could not load this view. Try again.", true);
     return;
   }
+  if (currentArgs.connected_mail && data.view !== "connected_mail") {
+    showError("This Gravity connection could not return your email network. Check again after updating the connection.", true);
+    return;
+  }
   current = data;
   if ([7, 30, 90].includes(data.window)) currentArgs = { ...currentArgs, window: data.window };
+  if (data.view === "connected_mail") {
+    currentArgs = { window: currentArgs.window, connected_mail: true };
+    lastArgs = currentArgs;
+  }
   syncControls();
   render();
   setStatus("");
@@ -294,6 +319,8 @@ function acceptResult(result) {
 
 async function load(args) {
   if (!ready) return;
+  pendingMailReturn = false;
+  const fromEmail = Boolean(args.person && (currentArgs.connected_mail || returnToEmail));
   ignoreInitialResult = true;
   clearTimeout(initialTimer);
   if (activeRequest !== null) stopRequest(activeRequest);
@@ -308,6 +335,8 @@ async function load(args) {
     activeRequest = null;
     setLoading(false);
     currentArgs = args;
+    returnToEmail = fromEmail;
+    syncControls();
     acceptResult(result);
   } catch {
     if (disposed || activeRequest !== read.id) return;
@@ -439,14 +468,16 @@ function renderRow(person) {
   return card;
 }
 
-function introDraftComposer(person, getRoute, lockRoutes) {
+function introDraftComposer(person, getRoute, lockRoutes, kind = "intro") {
+  const direct = kind === "direct";
+  const labelText = direct ? "Direct message" : "Intro draft";
   const section = text("section", null, "intro-draft");
-  section.setAttribute("aria-label", "Introduction draft");
+  section.setAttribute("aria-label", direct ? "Direct message draft" : "Introduction draft");
   section.hidden = true;
   let previewRequest = null;
   let draftText = "";
 
-  const launch = button("Draft intro ask", () => begin(), "primary");
+  const launch = button(direct ? "Draft direct message" : "Draft intro ask", () => begin(), "primary");
 
   function show(title, description, error = false) {
     const heading = text("h3", title);
@@ -477,12 +508,14 @@ function introDraftComposer(person, getRoute, lockRoutes) {
   }
 
   const cancel = () => button("Cancel draft", close);
-  const fallback = (route) => draftAction("Draft in ChatGPT", "intro", { id: person.id }, () => route.memberId);
+  const fallback = (route) => direct
+    ? draftAction("Draft in ChatGPT", "approach", { id: person.id })
+    : draftAction("Draft in ChatGPT", "intro", { id: person.id }, () => route.memberId);
 
   function edit(preview, note = "") {
-    show("Edit intro draft", note || ("To " + preview.recipient + ". Review before saving."));
-    const label = text("label", "Intro draft");
-    label.htmlFor = "gravity-intro-draft";
+    show("Edit " + labelText.toLowerCase(), note || ("To " + preview.recipient + ". Review before saving."));
+    const label = text("label", labelText);
+    label.htmlFor = direct ? "gravity-direct-draft" : "gravity-intro-draft";
     const input = document.createElement("textarea");
     input.id = label.htmlFor;
     input.maxLength = 4000;
@@ -501,12 +534,12 @@ function introDraftComposer(person, getRoute, lockRoutes) {
   function review(preview) {
     const approved = {
       person_id: preview.person_id,
-      introducer_id: preview.introducer_id,
+      ...(direct ? {} : { introducer_id: preview.introducer_id }),
       text: draftText,
       version: preview.version,
       approved: true
     };
-    const heading = show("Review intro draft", "To " + preview.recipient + ". Saving adds an unsent draft to Gravity.");
+    const heading = show("Review " + labelText.toLowerCase(), "To " + preview.recipient + ". Saving adds an unsent draft to Gravity.");
     section.append(text("div", approved.text, "intro-draft-preview"));
     actions(
       button("Approve and save", () => save(approved), "primary"),
@@ -518,15 +551,15 @@ function introDraftComposer(person, getRoute, lockRoutes) {
   }
 
   async function begin(keepText = false) {
-    const route = getRoute();
-    if (!route?.ask?.ok) return;
+    const route = direct ? null : getRoute();
+    if (!direct && !route?.ask?.ok) return;
     section.hidden = false;
     launch.hidden = true;
     lockRoutes(true);
-    show("Preparing intro draft", "Checking the selected relationship in Gravity…");
+    show("Preparing " + labelText.toLowerCase(), direct ? "Checking your connected email relationship in Gravity…" : "Checking the selected relationship in Gravity…");
     actions(cancel());
-    const requestArgs = { person_id: person.id, introducer_id: route.memberId };
-    const read = request("tools/call", { name: "preview_outreach_draft", arguments: requestArgs });
+    const requestArgs = direct ? { person_id: person.id } : { person_id: person.id, introducer_id: route.memberId };
+    const read = request("tools/call", { name: direct ? "preview_direct_outreach_draft" : "preview_outreach_draft", arguments: requestArgs });
     previewRequest = read.id;
     try {
       const response = await read.promise;
@@ -534,29 +567,30 @@ function introDraftComposer(person, getRoute, lockRoutes) {
       previewRequest = null;
       const result = response?.structuredContent;
       if (response?.isError || result?.outcome !== "preview" || result.person_id !== requestArgs.person_id
-        || result.introducer_id !== requestArgs.introducer_id || typeof result.text !== "string"
+        || (direct ? result.kind !== "direct" : result.introducer_id !== requestArgs.introducer_id)
+        || typeof result.text !== "string"
         || typeof result.version !== "string" || typeof result.recipient !== "string") {
-        show("Gravity draft unavailable", result?.message || "This connection could not preview a draft. You can still draft the ask in chat.", true);
+        show("Gravity draft unavailable", result?.message || "This connection could not preview a draft. You can still draft in chat.", true);
         actions(fallback(route), button("Refresh draft", () => begin(keepText)), cancel());
         return;
       }
       if (!keepText) draftText = result.text;
-      edit(result, keepText ? "Gravity rechecked the route. Review your text again before saving." : "");
+      edit(result, keepText ? "Gravity rechecked the relationship. Review your text again before saving." : "");
     } catch {
       if (disposed || !section.isConnected || previewRequest !== read.id) return;
       previewRequest = null;
-      show("Gravity draft unavailable", "This connection could not preview a draft. You can still draft the ask in chat.", true);
+      show("Gravity draft unavailable", "This connection could not preview a draft. You can still draft in chat.", true);
       actions(fallback(route), button("Refresh draft", () => begin(keepText)), cancel());
     }
   }
 
   async function save(approved) {
-    show("Saving intro draft", "Gravity is checking the route and the approved version…");
+    show("Saving " + labelText.toLowerCase(), "Gravity is checking the relationship and the approved version…");
     try {
-      const response = await request("tools/call", { name: "save_outreach_draft", arguments: approved }).promise;
+      const response = await request("tools/call", { name: direct ? "save_direct_outreach_draft" : "save_outreach_draft", arguments: approved }).promise;
       if (disposed || !section.isConnected) return;
       const result = response?.structuredContent;
-      if (!response?.isError && result?.outcome === "saved" && typeof result.ask_id === "string" && result.sent === false) {
+      if (!response?.isError && result?.outcome === "saved" && typeof (direct ? result.draft_id : result.ask_id) === "string" && result.sent === false) {
         show("Draft saved in Gravity.", "Nothing was sent.");
         draftText = "";
         return;
@@ -564,7 +598,7 @@ function introDraftComposer(person, getRoute, lockRoutes) {
       if (["conflict", "unavailable"].includes(result?.outcome)) {
         const conflict = result.outcome === "conflict";
         show(conflict ? "Draft needs a fresh review" : "Draft cannot be saved", result.message ||
-          (conflict ? "The Gravity record changed. Get a fresh preview before saving." : "Gravity could not confirm access to this route."), true);
+          (conflict ? "The Gravity record changed. Get a fresh preview before saving." : "Gravity could not confirm access to this relationship."), true);
         actions(button("Refresh draft", () => begin(true)), cancel());
         return;
       }
@@ -599,9 +633,15 @@ function renderPerson(result) {
   const foot = text("div", null, "card-foot");
   const subject = { id: person.id };
   const routeInputs = [];
-  const intro = selected && introDraftComposer(person, () => selected, (locked) => {
+  let intro;
+  let direct;
+  const lockDrafts = (source) => (locked) => {
     for (const { input, available } of routeInputs) input.disabled = locked || !available;
-  });
+    if (source !== "intro" && intro) intro.launch.disabled = locked;
+    if (source !== "direct" && direct) direct.launch.disabled = locked;
+  };
+  intro = selected && introDraftComposer(person, () => selected, lockDrafts("intro"));
+  direct = returnToEmail && person.direct && introDraftComposer(person, () => null, lockDrafts("direct"), "direct");
   if (person.paths.length) {
     for (const path of person.paths) {
       const option = text("div", null, "path");
@@ -626,11 +666,13 @@ function renderPerson(result) {
   }
   result.signals.forEach((signal) => appendSignal(card, signal));
   appendMove(card, person.move);
+  if (direct) foot.append(direct.launch);
   if (intro) foot.append(intro.launch);
-  else if (["message_direct","reconnect_first","warm_message"].includes(person.move.kind)) foot.append(draftAction("Draft in ChatGPT", "approach", subject));
+  else if (!direct && ["message_direct","reconnect_first","warm_message"].includes(person.move.kind)) foot.append(draftAction("Draft in ChatGPT", "approach", subject));
   if (canDraftCall(person.move, result.signals)) foot.append(draftAction("Draft call opener", "call", subject));
   if (hasPublicSignal(result.signals)) foot.append(draftAction("Draft a post", "post", subject));
   if (foot.childElementCount) card.append(foot);
+  if (direct) card.append(direct.section);
   if (intro) card.append(intro.section);
   content.append(card);
 }
@@ -672,11 +714,69 @@ function renderReachMap(people) {
   content.append(widget);
 }
 
+function renderEmailNetwork(mail) {
+  const section = text("section", null, "card");
+  section.append(text("h2", "My email network"));
+  const descriptions = {
+    not_connected: "Connect your mailbox to see your email network here.",
+    syncing: "Your mailbox is connected. Gravity is waiting for a completed sync. Check again in a moment.",
+    needs_attention: "Gravity could not verify your email contacts. You can review the connection or check again.",
+    empty: "Gravity found no verified email contacts in the past " + currentArgs.window + " days.",
+    ready: "Choose a person to see how you are connected."
+  };
+  const state = mail?.state;
+  const reasons = {
+    provenance_unavailable: "Your mailbox is connected. Gravity has email history for this period, but cannot tell which contacts came from this mailbox.",
+    sync_issue: "Gravity reports a sync problem with your mailbox. You can review the connection or check again.",
+    auth: "Your mailbox needs authorization. Choose Connect to continue."
+  };
+  const description = state === "needs_attention" && Object.hasOwn(reasons, mail.reason)
+    ? reasons[mail.reason] : Object.hasOwn(descriptions, state) ? descriptions[state] : "The status of your email connection is unavailable.";
+  section.append(text("p", description, "reason"));
+  if (state === "not_connected" || state === "needs_attention") {
+    const actions = text("div", null, "card-foot");
+    const url = "https://app.buildgravity.co/connect/email";
+    actions.append(button("Connect", async (event) => {
+      const control = event.currentTarget;
+      control.disabled = true;
+      pendingMailReturn = true;
+      try {
+        const response = await request("ui/open-link", { url }).promise;
+        if (response?.isError) throw new Error("Link unavailable");
+        if (section.isConnected) setStatus("Return here after authorization. Use Check again if needed.");
+      } catch {
+        if (section.isConnected) {
+          const link = text("a", "Open the email connection page");
+          link.href = url;
+          link.onclick = () => { pendingMailReturn = true; };
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          setStatus("ChatGPT could not open the connection. ", true);
+          status.append(link);
+        }
+      } finally {
+        control.disabled = false;
+      }
+    }, "primary"));
+    section.append(actions);
+  }
+  content.append(section);
+  if (state === "ready") {
+    for (const person of mail.people) {
+      const row = text("article", null, "card");
+      row.append(button(person.name, () => load({ window: currentArgs.window, person: person.id }), "link-button"));
+      content.append(row);
+    }
+  }
+}
+
 function render() {
   content.replaceChildren();
   byId("filters").hidden = current?.view !== "brief";
   if (!current) return;
-  if (current.view === "empty") {
+  if (current.view === "connected_mail") {
+    renderEmailNetwork(current.mail);
+  } else if (current.view === "empty") {
     content.append(text("p", current.note, "empty"));
   } else if (current.view === "choices") {
     content.append(text("h2", "Which person did you mean?", "section-heading"));
@@ -730,14 +830,20 @@ byId("search").addEventListener("submit", (event) => {
 });
 byId("back").addEventListener("click", () => {
   byId("person-search").value = "";
-  load({ window: currentArgs.window });
+  load(currentArgs.person && returnToEmail
+    ? { window: currentArgs.window, connected_mail: true }
+    : { window: currentArgs.window });
 });
+byId("email-network").addEventListener("click", () => load({ window: currentArgs.window, connected_mail: true }));
 byId("refresh").addEventListener("click", () => load(lastArgs));
 byId("manage-watches").addEventListener("click", async () => {
+  const prompt = "Show updates from my Gravity watchlist here. Use the news tool for the last " + currentArgs.window + " days.";
   try {
-    await request("ui/open-link", { url: "https://app.buildgravity.co/tracking" }).promise;
+    const result = await request("ui/message", { role: "user", content: [{ type: "text", text: prompt }] }).promise;
+    if (result?.isError) throw new Error("Message unavailable");
+    setStatus("Watch updates requested in this conversation.");
   } catch {
-    setStatus("ChatGPT could not open Gravity Tracking.", true);
+    setStatus("In the conversation, ask: “" + prompt + "”");
   }
 });
 byId("cancel").addEventListener("click", () => {
