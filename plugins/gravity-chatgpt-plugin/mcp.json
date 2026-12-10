@@ -1,0 +1,9 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "gravity": {
+      "type": "streamable-http",
+      "url": "https://app.buildgravity.co/api/mcp"
+    }
+  }
+}

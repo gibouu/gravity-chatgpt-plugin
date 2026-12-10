@@ -1,0 +1,15 @@
+{
+  "name": "gravity-team",
+  "interface": {
+    "displayName": "Gravity team"
+  },
+  "plugins": [
+    {
+      "name": "gravity-chatgpt-plugin",
+      "source": {
+        "source": "local",
+        "path": "./plugins/gravity-chatgpt-plugin"
+      }
+    }
+  ]
+}

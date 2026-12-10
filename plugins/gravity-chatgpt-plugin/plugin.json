@@ -1,0 +1,45 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "gravity-chatgpt-plugin",
+  "version": "0.2.0",
+  "description": "Find who to reach, see how you know them, and draft a call, intro, or post from your Gravity network.",
+  "author": {
+    "name": "Gravity"
+  },
+  "homepage": "https://buildgravity.co",
+  "keywords": [
+    "sales",
+    "networking",
+    "prospecting",
+    "warm introductions",
+    "watchlist"
+  ],
+  "extensions": {
+    "com.openai": {
+      "onboardingSkill": "./skills/onboard-gravity/SKILL.md",
+      "interface": {
+        "displayName": "Gravity",
+        "developerName": "Gravity",
+        "shortDescription": "Find your next warm intro",
+        "longDescription": "See what changed for people you watch. Compare direct connections and introductions through your circle. Draft a call opener, message, or public post from professional signals.",
+        "category": "Business & Operations",
+        "capabilities": [
+          "Interactive",
+          "Read",
+          "Write"
+        ],
+        "logo": "./assets/gravity.png",
+        "composerIcon": "./assets/gravity.png",
+        "websiteURL": "https://buildgravity.co",
+        "defaultPrompt": [
+          "Who should I reconnect with this week, and why?",
+          "Who in my circle can introduce me to someone at this company?",
+          "What should I call or post about based on news from the people I watch?"
+        ],
+        "supportURL": "https://github.com/gibouu/gravity-chatgpt-plugin/issues",
+        "privacyPolicyURL": "https://buildgravity.co/privacy"
+      }
+    }
+  },
+  "repository": "https://github.com/gibouu/gravity-chatgpt-plugin"
+}
