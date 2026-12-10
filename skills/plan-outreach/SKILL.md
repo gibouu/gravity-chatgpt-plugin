@@ -1,6 +1,6 @@
 ---
 name: plan-outreach
-description: Use when drafting a call, intro, DM or public post, including exact direct drafts for a verified email contact.
+description: Draft outreach, LinkedIn or X posts and replies to real posts. Review exact direct drafts for verified email contacts.
 ---
 
 # Plan outreach
@@ -24,6 +24,9 @@ Use stated voice preferences or kept `account_context` style. Mark proposals pro
 - **Call:** Public reason, short opener, discovery question, respectful response to a likely objection. End politely on a decline.
 - **DM:** One supported observation and a simple ask tied to the offer. Avoid invented praise.
 - **Intro:** Address the selected introducer with a specific request they can decline. Honor existing asks.
-- **Public post:** Use a verified professional signal to teach something relevant. Use names or brands only when relevant and sourced. Omit private routes, contact details, interactions, drafts and rationale. Without a source, ask for a public link or draft an evergreen post.
+- **Inbound post.** Draft a LinkedIn or X post around one problem relevant to the intended buyer. Give a useful example and a question they can answer from experience. Cite verified public signals beside the draft. Without one, use an evergreen topic. Use names or brands only when relevant and sourced. Keep private routes, contacts, interactions, drafts and rationale out of the copy.
+- **Comment.** Read the actual post or its supplied text. Respond to one specific point with a useful observation or question. If the post is missing, ask for its link or text. Keep a suggested standalone post separate from a reply.
+
+Recommend a format from observed audience behavior when available, such as relevant readers saving a checklist or asking to see a workflow. A document can hold the checklist, a carousel can show its steps, and a short video can show the workflow in use. Without format evidence, label the choice a hypothesis. Give one small test and the response to look for, such as replies from the intended role about the problem. A like alone does not establish buying intent.
 
 Preview other drafts in chat or the selected intro panel. Writes require explicit request, preview, approval, current access/version and duplicate prevention. Otherwise leave text in chat. Never publish, log touches or change watches. Stop on cancel. Retry transient reads once. Check whether a write landed before retrying.
