@@ -64,7 +64,8 @@ try {
     assert.deepEqual(await readStamp(node.locator('.sketch')),stamp);
     stamps.set(sample.name,stamp);
   }
-  assert.notEqual(stamps.get('Casey Vale').color,stamps.get('Simon Park').color);
+  assert.equal(stamps.get('Casey Vale').color,'rgb(234, 164, 172)');
+  assert.equal(stamps.get('Simon Park').color,'rgb(148, 52, 73)');
   for (const width of [375,1152]) {
     await page.setViewportSize({width,height:850});
     const distances = await map.evaluate(el => {
@@ -154,6 +155,39 @@ try {
   await dialog.getByRole('heading',{name:'Casey Vale'}).waitFor();
   assert.equal(await panel.locator('html').evaluate(el => el.scrollWidth > el.clientWidth),false);
   if (process.env.GRAVITY_SCREENSHOT) await page.screenshot({path:process.env.GRAVITY_SCREENSHOT});
+  // Inject all four categories for this test without changing the public demo data.
+  const categories = [
+    ['unknown', 'Relationship unknown', 'rgb(54, 93, 145)'],
+    ['light', 'Light connection', 'rgb(201, 223, 244)'],
+    ['strong', 'Strong connection', 'rgb(148, 52, 73)'],
+    ['good', 'Good connection', 'rgb(234, 164, 172)'],
+  ];
+  const colorsPage = await browser.newPage();
+  colorsPage.on('pageerror', error => errors.push(String(error)));
+  await colorsPage.goto(address);
+  const colorsPanel = colorsPage.frameLocator('iframe');
+  await colorsPanel.getByRole('heading',{name:'Your reach'}).waitFor();
+  await colorsPage.locator('iframe').evaluate((element,expected) => {
+    const people = expected.map(([strength],index) => ({
+      personId:'qa-' + strength, name:'Sample ' + strength, direction:index%2 ? 'warmer' : 'cooling',
+      route:strength === 'unknown' ? null : {kind:'direct',label:strength}, signals:[],
+      move:{kind:'review_route',title:'Review relationship',why:'Test fixture.'},
+    }));
+    element.contentWindow.postMessage({jsonrpc:'2.0',method:'ui/notifications/tool-result',
+      params:{structuredContent:{view:'brief',window:30,people,notices:[]}}},location.origin);
+  },categories);
+  for (const [strength,label,color] of categories) {
+    const tile = colorsPanel.getByRole('button',{name:'Open Sample ' + strength});
+    assert.equal(await tile.locator('.strength-label').innerText(),label);
+    assert.doesNotMatch(await tile.innerText(),/\b(?:warmer|warming|cooling|new)\b/i);
+    const cardStamp = await readStamp(tile.locator('.sketch'));
+    assert.deepEqual(cardStamp,{strength,color});
+    const mapStamp = colorsPanel.locator('.orbit-person[data-strength="' + strength + '"] .sketch');
+    assert.deepEqual(await readStamp(mapStamp),cardStamp);
+  }
+  assert.equal(await colorsPanel.locator('.connections path').count(),3);
+  await colorsPage.close();
+  console.log('PASS all four relationship labels and exact map and card colors');
   assert.deepEqual(errors, []);
   console.log('PASS mobile layout and no browser errors');
 } finally {

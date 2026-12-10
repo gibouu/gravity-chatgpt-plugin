@@ -59,16 +59,16 @@ h3 { font-size:18px; letter-spacing:-.038em; line-height:1.2; }
 .orbit-person,.orbit-self { position:absolute; transform:translate(-50%,-50%); display:grid; place-items:center; }
 .orbit-self { left:50%; top:50%; width:45px; height:43px; border-radius:49% 53% 48% 44%; background:var(--ink); color:white; font:italic 16px Georgia,serif; }
 .orbit-person { width:44px; height:44px; border:0; padding:0; background:transparent; }
-.sketch { display:grid; place-items:center; border:1.25px solid var(--stamp-ink,#554633); color:var(--stamp-ink,#554633); background:var(--stamp,#f2dfbe); border-radius:47% 56% 42% 51% / 44% 45% 55% 59%; position:relative; isolation:isolate; }
+.sketch { display:grid; place-items:center; border:1.25px solid var(--stamp-ink); color:var(--stamp-ink); background:var(--stamp); border-radius:47% 56% 42% 51% / 44% 45% 55% 59%; position:relative; isolation:isolate; }
 .sketch:after { position:absolute; content:""; inset:2px -2px -1px 1px; border:1px solid currentColor; opacity:.35; border-radius:52% 44% 57% 41% / 52% 58% 45% 45%; transform:rotate(-8deg); z-index:-1; pointer-events:none; }
 .orbit-person .sketch { height:32px; width:33px; font:italic 600 12px Georgia,serif; }
 .orbit-person[data-route=intro] .sketch { border-style:dashed; }
 .stamp-name { position:absolute; top:calc(50% + 17px); width:68px; text-align:center; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; color:#444743; background:#fafaf7; font-size:10px; line-height:1.1; }
 .orbit-person:hover .sketch,.orbit-person:focus-visible .sketch { transform:rotate(-5deg) scale(1.12); }
 .sketch[data-strength=strong] { --stamp:#943449; --stamp-ink:#fff7f3; border-color:#742637; }
-.sketch[data-strength=good] { --stamp:#eaa49e; --stamp-ink:#55272c; }
-.sketch[data-strength=light] { --stamp:#f6c395; --stamp-ink:#65401f; }
-.sketch[data-strength=unknown] { --stamp:#d2e4f5; --stamp-ink:#2d506e; }
+.sketch[data-strength=good] { --stamp:#eaa4ac; --stamp-ink:#55272c; }
+.sketch[data-strength=light] { --stamp:#c9dff4; --stamp-ink:#29445c; }
+.sketch[data-strength=unknown] { --stamp:#365d91; --stamp-ink:#f5f9ff; border-color:#294a71; }
 .map-hint { margin:7px 0 11px; color:var(--muted); font-size:12px; }
 
 .section-heading { display:flex; justify-content:space-between; align-items:baseline; gap:8px; margin:23px 0 12px; }
@@ -83,7 +83,7 @@ h3 { font-size:18px; letter-spacing:-.038em; line-height:1.2; }
 .contact-tile .identity { display:block; font-size:18px; font-weight:670; line-height:1.2; letter-spacing:-.035em; }
 .contact-tile .sub { display:block; line-height:1.25; }
 .contact-tile .reason { margin:0; color:#46494d; }
-.contact-tile .temperature { font-size:12px; color:#35373c; font-weight:650; }
+.contact-tile .strength-label { font-size:12px; color:#35373c; font-weight:650; }
 .contact-tile .card-head { align-items:center; }
 #contact-sheet { width:min(calc(100% - 32px),540px); max-height:min(84dvh,720px); padding:0; background:#fff; color:var(--ink); border:1px solid #dcdedb; border-radius:22px; box-shadow:0 18px 65px #11131830; overscroll-behavior:contain; }
 #contact-sheet::backdrop { background:#16191f54; }
@@ -468,6 +468,11 @@ function reachStrength(label) {
   return Object.hasOwn(reachRadii, label) ? label : "unknown";
 }
 
+function connectionLabel(label) {
+  const strength = reachStrength(label);
+  return strength === "unknown" ? "Relationship unknown" : strength[0].toUpperCase() + strength.slice(1) + " connection";
+}
+
 function makeStamp(name, strength, className) {
   const words = name.replace(/\s*\([^)]*\)\s*$/u, "").trim().split(/\s+/u);
   const initials = [words[0], ...(words.length > 1 ? [words.at(-1)] : [])]
@@ -527,10 +532,7 @@ function renderRow(person) {
   identity.append(text("span", person.name, "identity"), text("span", [person.title, person.company].filter(Boolean).join(" · "), "sub"));
   head.append(makeStamp(person.name, person.route?.label, "card-stamp"), identity);
   tile.append(head);
-  const strength = person.route?.label || "unknown";
-  const meaning = strength === "unknown" ? "Relationship unknown" : strength[0].toUpperCase() + strength.slice(1) + " connection";
-  const trend = {warmer:"warming",cooling:"cooling",new:"new"}[person.direction];
-  tile.append(text("span", [meaning,trend].filter(Boolean).join(" · "), "temperature"));
+  tile.append(text("span", connectionLabel(person.route?.label), "strength-label"));
   if (person.reason) tile.append(text("span", person.reason, "reason"));
   return tile;
 }
@@ -758,7 +760,7 @@ function renderPerson(result, target = content, selectedStrength) {
   card.append(heading);
   if (person.direct) {
     const route = text("div", null, "route");
-    route.append(text("b", person.direct.label[0].toUpperCase() + person.direct.label.slice(1) + " connection"));
+    route.append(text("b", connectionLabel(person.direct.label)));
     card.append(route);
     if (person.direct.evidence?.length) card.append(text("p", person.direct.evidence.join(" · "), "evidence"));
   }
@@ -875,7 +877,7 @@ function renderReachMap(people) {
     node.dataset.strength = strength;
     node.dataset.route = person.route?.kind || "unverified";
     const routeLabel = person.route?.kind === "intro" ? "via " + person.route.who : person.route ? "direct" : "no confirmed path";
-    node.title = person.name + " · " + routeLabel + " · " + (strength === "unknown" ? "strength unverified" : strength + " connection");
+    node.title = person.name + " · " + routeLabel + " · " + connectionLabel(strength).toLowerCase();
     node.setAttribute("aria-label", node.title + ". View relationship.");
     orbits.append(node);
   });
