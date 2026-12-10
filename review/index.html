@@ -1,0 +1,10 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Gravity · Panel review</title><link rel="stylesheet" href="./review.css"></head>
+<body><header><h1>Gravity <span>/ Panel review</span></h1><span class="fixture">Fictional data</span></header>
+<main><section class="surface"><div class="toolbar"><label id="data-source" hidden>Data<select id="provider"><option value="fixtures">Fictional sample</option></select></label><label>Screen <select id="scene"><option value="brief">Network brief</option><option value="person">Warm path</option><option value="choices">Shared name</option><option value="empty">No match</option></select></label><label>Next operation <select id="mode"><option value="normal">Normal</option><option value="fail">Fail once</option><option value="slow">Delay read</option><option value="conflict">Stale preview (sample)</option><option value="lost">Lost receipt (sample)</option></select></label></div><div id="mount"></div></section>
+<aside><h2>Review notes</h2><p>Right-click a point on the panel to leave a note. Notes save as you type.</p>
+<label>Panel revision<select id="revision"></select></label>
+<label>Saved screen<select id="history"><option value="">Current screen</option></select></label>
+<div id="notes"></div>
+<output id="status" role="status"></output>
+</aside></main>
+<script type="module" src="./review.js"></script></body></html>
