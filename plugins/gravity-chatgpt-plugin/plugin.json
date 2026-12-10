@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "gravity-chatgpt-plugin",
-  "version": "0.5.1",
+  "version": "0.5.2",
   "description": "Find people by role and company, review the evidence for a connection, and draft outreach in your own voice.",
   "author": {
     "name": "Gibril Bachouchi",
@@ -22,7 +22,7 @@
         "displayName": "Gravity",
         "developerName": "Gibril Bachouchi",
         "shortDescription": "Know who to reach next",
-        "longDescription": "Choose a question or search for people by role and company. Review network routes and additional Gravity prospects, keep people for a shortlist, and ask for more verified public profiles. Select a Gravity contact to draft a message or add a watch. For account setup, choose the work sources and sent-writing evidence to review in the conversation.",
+        "longDescription": "Start with a conversation about what you sell. Gravity uses your saved customer profile or helps ChatGPT infer a likely buyer. Review actual network paths, compare people at a company and prepare an outreach draft in chat.",
         "category": "Business & Operations",
         "capabilities": [
           "Interactive",
@@ -33,7 +33,7 @@
         "composerIcon": "./assets/gravity.png",
         "websiteURL": "https://buildgravity.co",
         "defaultPrompt": [
-          "Set up Gravity with my work sources and writing style.",
+          "Who might buy what I’m building, and who in my network can help me reach them?",
           "Find people in sales at Stripe, starting with my network.",
           "Who should I reconnect with from the last six months?"
         ],
