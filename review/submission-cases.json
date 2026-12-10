@@ -21,10 +21,10 @@
         "expected_behavior": "Call reconnect_history with months=6 or omit months. Return at most three eligible people, the interaction dates and evidence, and the requested and observed date ranges. Report gaps and avoid claiming the entire email or calendar history was searched. Do not request 24 months when the result is sufficient."
       },
       {
-        "description": "Role and company search using the signed-in reviewer account. Results are bounded by its visible graph and prospect board.",
-        "prompt": "Find people in sales at Stripe. Show the route for people I can reach and any additional board prospects.",
-        "tools_triggered": "search_people",
-        "expected_behavior": "Pass Stripe and sales as the company and role filters. Show up to six visible network matches and three further board matches, preserve returned identities and evidence, and accept an empty group. Do not invent profiles or people with no matching title. No watch or draft write."
+        "description": "Company and role search in the signed-in review account. Exercise the rendered shortlist, then explicitly request another batch with public search available.",
+        "prompt": "Find people in sales at Stripe. After I keep or skip a match and choose Find more people, show new verified public profiles.",
+        "tools_triggered": "search_people, show_public_profiles (after Find more people and verified matches)",
+        "expected_behavior": "Use Stripe and sales for the initial search. Keep and Skip affect the shortlist. Clicking Find more people triggers one public batch. Query the web using only role and company, exclude previously shown identities in chat, and call show_public_profiles with up to three verified fresh people and their direct source links. Carry supplied review keys only to the Gravity renderer. If no fresh results qualify, report this without repeating candidates. No watch or outreach is saved."
       },
       {
         "description": "Authenticated path and exact draft write. In the fictional reviewer account, Casey Vale has two visible routes and Morgan Moss is eligible. There is no open ask. Select Morgan, prepare and edit a draft. Review it and cancel once. Reopen, approve the exact draft only if it matches, then confirm the receipt.",

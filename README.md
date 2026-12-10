@@ -6,7 +6,7 @@ Gravity helps a rep answer three questions in a conversation. Why reach out now?
 
 Choose **Set up Gravity** after installation. On hosts that support onboarding, Setup opens the bundled skill in this conversation or a new one. Start with a person, a company and role, or a writing task. You can also ask for setup on a later visit.
 
-Try “Find people in sales at Stripe.” With your Gravity account connected, the search shows up to six people in your visible network and up to three further matches from the Gravity prospect board. For an explicit outside-network search, ChatGPT can fill available discovery slots with verified public profiles and source links. Select a Gravity result to see the evidence, draft a follow-up, or add a watch. “Who should I reconnect with?” uses six months of stored mail and calendar evidence and shows the dates and coverage.
+Choose a suggested question or type “Find people in sales at Stripe.” Gravity can return up to six visible network matches and three further prospects from its board. **Keep** and **Skip** let you review each person and **Undo** changes a decision. **Review next 5** continues through available matches. Choose **Find more people** for a fresh batch of up to three public professional profiles with source links. ChatGPT compares results with people already shown in this conversation. For a kept Gravity contact, choose a draft or watch when you want one.
 
 To build an initial contact list or writing profile, choose the work sources for this chat. The skill can use available Gmail, Calendar, and CRM tools for bounded reads. It uses original text from your own sent messages for a tone sample when you request it. You can also draft from a goal and details you provide in chat.
 
