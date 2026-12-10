@@ -9,6 +9,17 @@ const people = [
   { personId: casey.id, prospectId: null, name: casey.name, title: casey.title, company: casey.company, direction: 'warmer', reason: 'Two recent exchanges with your teammate.', route: { kind: 'intro', who: path.who, label: path.label }, move, signals: [signal] },
   { personId: simon.id, prospectId: null, name: simon.name, title: simon.title, company: simon.company, direction: 'cooling', reason: 'Fewer exchanges this month.', route: { kind: 'direct', label: 'strong' }, move: nextMove, signals: [] },
 ];
+export function searchResult({ company, role }) {
+  const matches = (value, term) => value.toLowerCase().includes(term.trim().toLowerCase());
+  const network = people.filter(person => company.trim() && role.trim()
+    && matches(person.company, company) && matches(person.title, role)).map(person => ({
+      personId:person.personId, name:person.name, title:person.title, company:person.company,
+      route:person.route.kind, via:person.route.who, evidence:person.reason,
+    }));
+  return { structuredContent:{view:'search', company, role, network, outside:[],
+    coverage:'The fictional sample includes Growth at Northline Studio and Partnerships at Paper Kite.'},
+    content:[] };
+}
 export function toolResult({ window = 30, person, connected_mail = false } = {}) {
   let result;
   const query = String(person || '').trim().toLowerCase();

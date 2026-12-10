@@ -22,7 +22,7 @@ try {
   };
   await page.goto(address);
   await page.locator('iframe.starter[data-ready="true"]').waitFor();
-  await panel.getByRole('heading', { name: 'Who do you want to reach?' }).waitFor();
+  await panel.getByRole('heading', { name: 'Find people in your network' }).waitFor();
   const draftFromChat = panel.getByRole('button', { name: /Draft from this chat/ });
   const findReconnect = panel.getByRole('button', { name: /Find a reconnect/ });
   await panel.getByRole('button', { name: /My email network/ }).click();
@@ -37,13 +37,31 @@ try {
   await selects('scene').selectOption('starter');
   await page.locator('iframe.starter[data-ready="true"]').waitFor();
   if (process.env.GRAVITY_START_SCREENSHOT) await panel.locator('main').screenshot({ path: process.env.GRAVITY_START_SCREENSHOT });
+  await panel.getByLabel('Company',{exact:true}).fill('Northline Studio');
+  await panel.getByLabel('Role or team').fill('Growth');
+  await panel.getByRole('button',{name:'Search',exact:true}).click();
+  const candidate = panel.getByRole('article',{name:'Person to review'});
+  await see(candidate,'Casey Vale');
+  await candidate.getByRole('button',{name:'Draft a useful post'}).waitFor();
+  await candidate.getByRole('heading').click({button:'right'});
+  await page.getByLabel('Review note').last().fill('Review this search result.');
+  const searchNote = await page.evaluate(() => JSON.parse(localStorage.getItem('gravity.panel.review.v1' +
+    (new URL('./',location.href).pathname === '/' ? '' : new URL('./',location.href).pathname))).notes.at(-1));
+  assert.equal(searchNote.route,'fixtures/starter/search/Northline%20Studio/Growth');
+  await panel.getByRole('button',{name:'New search'}).click();
+  await selects('history').selectOption(searchNote.screen);
+  await see(candidate,'Casey Vale');
+  assert.equal(await page.getByLabel('Review note').last().inputValue(),searchNote.text);
+  await selects('history').selectOption('');
+  await page.locator('iframe.starter[data-ready="true"]').waitFor();
+  console.log('PASS inline company and role search, new search and saved candidate review');
   await draftFromChat.focus();
   await page.keyboard.press('Enter');
   await see(selects('answer'), 'Who would you like to reach');
   const draftPrompt = (await selects('request').innerText()).replace(/^You: /, '');
   await findReconnect.click();
   await see(selects('answer'), 'Simon Park');
-  await panel.getByRole('heading').click({ button:'right' });
+  await panel.getByRole('heading', {name:'Find people in your network'}).click({button:'right'});
   await page.getByLabel('Review note').last().fill('Review the reconnect choice.');
   const starterNote = await page.evaluate(() => JSON.parse(localStorage.getItem('gravity.panel.review.v1' +
     (new URL('./', location.href).pathname === '/' ? '' : new URL('./', location.href).pathname))).notes.at(-1));
@@ -103,7 +121,8 @@ try {
     console.log('PASS the browser reads computed Gravity signals and resolves a real MCP route');
     await selects('provider').selectOption('sandbox');
     await selects('scene').selectOption('person');
-    await see(panel.locator('body'), 'Lena Brandt');
+    // The first sandbox request starts the local database and applies its migrations.
+    await panel.getByText(/Lena Brandt/).first().waitFor({timeout:30000});
     await panel.getByRole('button', {name:'Draft intro ask'}).click();
     const sandboxText = 'Hi Lena, could you introduce me to James about the Ledgerline pilot?';
     await panel.getByLabel('Intro draft', {exact:true}).fill(sandboxText);
@@ -169,7 +188,18 @@ try {
   if (await selects('data-source').isVisible()) await selects('provider').selectOption('fixtures');
   await selects('scene').selectOption('empty');
   await see(panel.locator('body'), 'No visible person');
-  console.log('PASS no-match screen');
+  await panel.getByRole('button',{name:'What should I post?'}).click();
+  const editor = panel.getByRole('textbox',{name:'Example post for X'});
+  const post = 'Which customer question changed your last demo?';
+  await editor.fill(post);
+  await editor.click({button:'right'});
+  await page.getByLabel('Review note').last().fill('Keep this wording.');
+  const editedNote = await page.evaluate(() => JSON.parse(localStorage.getItem('gravity.panel.review.v1' +
+    (new URL('./',location.href).pathname === '/' ? '' : new URL('./',location.href).pathname))).notes.at(-1));
+  await selects('history').selectOption(editedNote.screen);
+  assert.equal(await editor.inputValue(),post);
+  assert.equal(await page.getByLabel('Review note').last().inputValue(),'Keep this wording.');
+  console.log('PASS no-match screen and exact edited X draft restored with its note');
   await selects('scene').selectOption('brief');
   await see(panel.locator('body'), 'Casey Vale');
   await selects('mode').selectOption('fail');

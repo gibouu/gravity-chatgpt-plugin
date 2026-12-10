@@ -1,4 +1,4 @@
-import { toolResult, createDraftFixture } from './fixtures.js';
+import { toolResult, searchResult, createDraftFixture } from './fixtures.js';
 
 const fixtureDraft = createDraftFixture();
 const $ = id => document.getElementById(id);
@@ -93,6 +93,8 @@ function snapshotHTML() {
     if (field.type === 'radio' || field.type === 'checkbox') field.toggleAttribute('checked', controls[i].checked);
     else field.setAttribute('value', controls[i].value);
   });
+  const textareas = root.querySelectorAll('textarea');
+  copy.querySelectorAll('textarea').forEach((field, i) => { field.textContent = textareas[i].value; });
   for (const el of copy.querySelectorAll('script,[data-review-pins]')) el.remove();
   for (const el of copy.querySelectorAll('*')) {
     for (const attr of Array.from(el.attributes)) if (attr.name.startsWith('on')) el.removeAttribute(attr.name);
@@ -167,6 +169,14 @@ function pins() {
 function attachNotes() {
   const doc = frame.contentDocument;
   const section = doc.getElementById('gravity') || doc.querySelector('main');
+  if (!screen && panelKind() === 'starter') doc.addEventListener('click', event => {
+    if (event.target.closest('#new-search')) {
+      capture();
+      route = 'fixtures/starter';
+      showConversation();
+      delete frame.dataset.snapshot;
+    }
+  },true);
   if (section && !screen) {
     const targetFrame = frame;
     new MutationObserver(() => {
@@ -208,6 +218,7 @@ function mount(snapshot = '') {
     if (archived) {
       frame.dataset.ready = 'true';
       frame.dataset.snapshot = screen;
+      if (panelKind() === 'starter') frame.style.height = Math.min(960,Math.max(180,frame.contentDocument.querySelector('main').offsetHeight + 8)) + 'px';
       // Archived panel content is for visual comparison only.
       frame.contentDocument.addEventListener('click', e => { if (!e.target.closest('[data-review-pin]')) e.preventDefault(); }, true);
       pins();
@@ -231,6 +242,7 @@ window.addEventListener('message', async e => {
   } else if (msg.method === 'ui/notifications/initialized') {
     if (panelKind() === 'starter') { frame.dataset.ready = 'true'; return; }
     const ticket = generation;
+    send({method:'ui/notifications/tool-input',params:{arguments:args}});
     let data;
     try { data = await readBrief(args); }
     catch { data = { isError:true, content:[{ type: 'text', text: 'Cannot load the local Gravity demo. Retry the read.' }] }; }
@@ -238,6 +250,19 @@ window.addEventListener('message', async e => {
     recordRead(args, data);
     frame.dataset.ready = 'true';
     notify();
+  } else if (msg.method === 'ui/notifications/size-changed' && panelKind() === 'starter') {
+    const height = Number(msg.params?.height);
+    if (Number.isFinite(height)) frame.style.height = Math.min(960, Math.max(180,height + 8)) + 'px';
+  } else if (msg.method === 'tools/call' && msg.params?.name === 'search_people' && panelKind() === 'starter') {
+    const {company,role} = msg.params.arguments;
+    const mode = $('mode').value;
+    $('mode').value = 'normal';
+    if (mode === 'fail') { reply({isError:true,content:[{type:'text',text:'The sample search could not finish.'}]}); return; }
+    capture();
+    route = 'fixtures/starter/search/' + [company,role].map(encodeURIComponent).join('/');
+    showConversation();
+    delete frame.dataset.snapshot;
+    reply(searchResult({company,role}));
   } else if (msg.method === 'tools/call' && msg.params?.name === 'network_brief') {
     capture();
     const mode = $('mode').value;
@@ -290,6 +315,23 @@ window.addEventListener('message', async e => {
         reply({});
         $('scene').value = 'email';
         sceneChanged();
+        return;
+      }
+      if (request.includes('name or LinkedIn URL')) {
+        reply({});
+        $('scene').value = 'brief';
+        sceneChanged();
+        return;
+      }
+      if (request === 'Who do I know in sales at Stripe?' || request.includes('Gravity search_people with')) {
+        let query = {company:'Stripe',role:'Sales'};
+        if (request.includes('Gravity search_people with')) {
+          try { query = JSON.parse(request.slice(request.indexOf('{'),request.lastIndexOf('}')+1)); } catch {}
+        }
+        reply({});
+        route = 'fixtures/starter/search/' + [query.company,query.role].map(encodeURIComponent).join('/');
+        send({method:'ui/notifications/tool-result',params:searchResult(query)});
+        showConversation({request,answer:'These results use the fictional people in the review sample.'});
         return;
       }
       const history = request.includes('six months');

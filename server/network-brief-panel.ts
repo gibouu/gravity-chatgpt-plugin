@@ -7,103 +7,152 @@ export const NETWORK_BRIEF_HTML = String.raw`<!doctype html>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Gravity | Network brief</title>
 <style>
-:root{color-scheme:light;--surface:#f9faf6;--panel:#fff;--ink:#202821;--muted:#505c52;--line:#d3ddd0;--green:#195c39;--dark:#162e23;--accent:#ccf4b9;--pale:#eaf5e6;--warm:#f6e9d7;--warn:#733d0b;font:14px/1.45 system-ui,sans-serif}
-:root[data-display=fullscreen] main{max-width:1060px}
-:root[data-display=fullscreen] .people-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(310px,100%),1fr));gap:12px;align-items:start}
-:root[data-theme=dark]{color-scheme:dark;--surface:#17221d;--panel:#202e25;--ink:#f3f8f0;--muted:#bdcdbf;--line:#43584b;--green:#bde7b1;--dark:#14281d;--accent:#ccf4b9;--pale:#283e30;--warm:#523b25;--warn:#ffe0a9}
-*{box-sizing:border-box}
-body{margin:0;background:var(--surface);color:var(--ink)}
-button,input,textarea{font:inherit}
-button{color:inherit;cursor:pointer}
-button:disabled{cursor:default;opacity:.58}
-button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--green);outline-offset:3px}
-main{max-width:760px;margin:0 auto;padding:18px}
-header{position:relative;overflow:hidden;isolation:isolate;background:var(--dark);border-radius:23px;padding:23px 24px 24px;color:#f6fbf3}
-header:after{position:absolute;z-index:-1;content:"";width:330px;height:330px;top:-125px;right:-162px;border-radius:50%;background:repeating-radial-gradient(circle,#d0fbb71c 0 1px,transparent 2px 24px);pointer-events:none}
-.brand{display:flex;align-items:center;gap:8px;margin:0 0 17px;color:#d9ebd5;font-size:12px;font-weight:700;letter-spacing:.06em}
-.brand-mark{display:inline-block;width:16px;height:16px;border:1px solid #c4eaa9;border-radius:50%;box-shadow:inset 0 0 0 3px var(--dark),inset 0 0 0 5px #c4eaa9}
-h1,h2,h3,p{margin:0}
-h1{font-size:clamp(27px,6vw,40px);letter-spacing:-.055em;line-height:1.04}
-.lede{margin-top:8px;color:#daead6;font-size:13px}
-.header-action{position:absolute;top:22px;right:23px;color:#daead6;border:0;background:none;padding:0;font-size:12px;font-weight:650;text-decoration:underline;text-underline-offset:.25em}
-.header-action:focus-visible{outline-color:var(--accent)}
-.controls{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:15px 0 11px}
-.group{display:flex;flex-wrap:wrap;align-items:center;gap:5px}
-.group button,.secondary{border:1px solid var(--line);background:var(--panel);border-radius:9px;padding:6px 10px;font-size:12px;font-weight:650;white-space:nowrap}
-.group button[aria-pressed=true]{border-color:var(--green);background:var(--pale);color:var(--green)}
-.filter-count{display:inline-block;margin-left:4px;padding:0 5px;border-radius:12px;background:var(--pale);color:var(--green);font-size:10px;font-weight:750}
-.search{display:flex;gap:8px;margin:0 0 12px}
-.search input{min-width:0;flex:1;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:9px 11px}
-.primary{padding:8px 10px;border:1px solid transparent;border-radius:9px;background:var(--green);color:var(--surface);font-weight:680;font-size:12px}
-.link-button{border:0;background:none;padding:0;color:var(--green);font-weight:680;text-decoration:underline;text-underline-offset:.24em;text-align:left;overflow-wrap:anywhere}
-.status{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:29px;color:var(--muted);font-size:12px;margin:0 0 9px}
-.status:empty{display:none}
-.status[data-error=true]{color:var(--warn)}
-.section-heading{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:17px 0 10px}
-h2{font-size:19px;letter-spacing:-.035em}
-h3{font-size:16px;letter-spacing:-.025em;line-height:1.25}
-.count{color:var(--muted);font-size:12px}
-.card{padding:15px;border:1px solid var(--line);border-radius:15px;background:var(--panel);margin-bottom:9px}
-.card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
-.card-main{min-width:0}
-.identity{overflow-wrap:anywhere}
-.sub,.reason,.evidence,.notice{color:var(--muted);font-size:12px;overflow-wrap:anywhere}
-.sub{margin-top:3px}
-.reason{margin-top:9px}
-.badge{padding:3px 8px;border-radius:20px;background:var(--pale);color:var(--green);font-size:11px;font-weight:720;white-space:nowrap}
-.badge[data-tone=cooling]{background:var(--warm);color:var(--warn)}
-.card-foot{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin-top:11px}
-.route,.signal{background:var(--surface);border-radius:10px;padding:9px 11px;margin-top:10px}
-.route{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
-.route b{color:var(--green)}
-.signal{border-left:3px solid var(--line);overflow-wrap:anywhere}
-.signal p{margin-bottom:4px;font-size:13px}
-.signal small{color:var(--muted);font-size:11px}
-.move{margin-top:10px;font-size:13px;overflow-wrap:anywhere}
-.move b{display:block}
-.notice{margin:11px 0}
-.empty{border:1px dashed var(--line);border-radius:13px;padding:20px;color:var(--muted)}
-.path{margin:9px 0;border:1px solid var(--line);border-radius:12px;padding:10px 11px}
-.path label{display:flex;align-items:flex-start;gap:7px;font-weight:720;cursor:pointer}
-.path input{accent-color:var(--green);margin:3px 2px 0 0}
-.legs{display:flex;align-items:center;flex-wrap:wrap;gap:5px;font-size:12px;margin:6px 0}
-.leg{display:inline-block;background:var(--pale);color:var(--green);border-radius:7px;padding:3px 7px;font-weight:650}
-.evidence{margin:4px 0}
-.intro-draft{margin-top:14px;padding:13px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
-.intro-draft h3{margin-bottom:5px}
-.intro-draft label{display:block;margin:10px 0 4px;font-weight:700}
-.intro-draft textarea{display:block;width:100%;min-height:104px;resize:vertical;padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--ink)}
-.intro-draft-preview{margin-top:10px;padding:10px 11px;border:1px solid var(--line);border-radius:9px;background:var(--panel);white-space:pre-wrap;overflow-wrap:anywhere}
-.intro-draft [data-error=true]{color:var(--warn)}
+:root {
+  color-scheme: only light;
+  --surface: #f8f8f6;
+  --panel: #fff;
+  --ink: #17191e;
+  --muted: #595c61;
+  --line: #e1e2dd;
+  --action: #17191e;
+  --pale: #f1f0eb;
+  --warn: #894e2e;
+  font: 15px/1.45 "SF Pro Text", -apple-system, BlinkMacSystemFont, "Inter", sans-serif;
+}
+* { box-sizing: border-box }
+body { margin: 0; background: white; color: var(--ink); }
+button,input,textarea { font: inherit; color: inherit }
+button { cursor: pointer; }
+button:disabled { cursor: default; opacity: .55; }
+:focus-visible { outline: 3px solid #606cc0; outline-offset: 3px; }
+main { width: min(100%, 790px); margin: auto; padding: 16px clamp(16px, 4vw, 36px) 26px; }
+:root[data-display=fullscreen] main { width: min(100%, 1060px); }
+h1,h2,h3,p { margin: 0; }
+header { display: grid; grid-template-columns: 1fr auto; align-items: center; }
+.brand { display:flex; gap:8px; align-items:center; font-size:18px; font-weight:720; letter-spacing:-.065em; }
+.brand svg { flex:0 0 27px; width:27px; height:27px; }
+.header-action { justify-self: end; min-height:44px; border:0; background:none; color:var(--muted); font-size:13px; }
+.header-action:hover,.link-button:hover { text-decoration:underline; }
+h1 { grid-column:1/-1; font-family:"Baskervville",Georgia,serif; font-weight:500; font-size:clamp(34px,5vw,50px); line-height:1.1; margin:16px 0 17px; letter-spacing:-.054em; }
+h2 { font-size:21px; letter-spacing:-.045em; line-height:1.2; }
+h3 { font-size:18px; letter-spacing:-.038em; line-height:1.2; }
+.search { display:flex; align-items:center; gap:8px; padding:5px 5px 5px 16px; border:1px solid #cecfca; border-radius:14px; background:#fff; box-shadow:0 2px 5px #1e202507; }
+.search:focus-within { border-color:#72798b; }
+.search svg { flex:0 0 18px; color:#676b70; }
+.search input { min-width:0; width:100%; flex:1; min-height:44px; padding:6px 0; border:0; background:transparent; font-size:16px; }
+.search input:focus { outline:none; }
+.primary,.secondary,.group button { min-height:44px; padding:7px 12px; border:1px solid var(--line); border-radius:10px; line-height:1.2; font-size:13px; font-weight:600; background:white; }
+.primary { background:var(--ink); border-color:var(--ink); color:white; }
+.primary:hover:enabled { background:#363941; }
+.secondary:hover:enabled,.group button:hover:enabled { border-color:#a7aaa3; }
+.controls { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin:12px 0 6px; }
+.group { display:flex; gap:3px; flex-wrap:wrap; align-items:center; }
+.group button { background:transparent; border-color:transparent; padding-inline:9px; color:var(--muted); }
+.group button[aria-pressed=true] { background:var(--pale); color:var(--ink); }
+#filters { margin:10px 0 4px; column-gap:5px; }
+#filters button { border-radius:0; border-bottom:2px solid transparent; }
+#filters button[aria-pressed=true] { border-bottom-color:var(--ink); background:transparent; }
+.filter-count { margin-left:5px; color:#62665f; font-size:11px; font-variant-numeric:tabular-nums; }
+.link-button { min-height:44px; padding:0; border:0; background:none; text-align:left; font-weight:650; }
+.status { display:flex; justify-content:space-between; align-items:center; min-height:32px; color:var(--muted); font-size:13px; }
+.status:empty,[hidden] { display:none!important; }
+.status[data-error=true],.intro-draft [data-error=true] { color:var(--warn); }
 
-[hidden]{display:none!important}
-@media(max-width:390px){main{padding:11px}header{padding:18px}.card{padding:11px}.group button{padding:6px 8px}.controls{gap:7px}}
+.reach-map { display:grid; grid-template-columns:minmax(115px, .72fr) minmax(250px, 1.28fr); align-items:center; padding:12px clamp(14px,3vw,27px); border:1px solid var(--line); border-radius:18px 21px 17px 20px; overflow:hidden; background-color:#fafaf7; background-image:radial-gradient(#85877938 .65px,transparent .85px); background-size:12px 12px; }
+.reach-map h2 { font:italic 500 clamp(24px,4vw,34px)/1.12 "Baskervville",Georgia,serif; letter-spacing:-.055em; margin-bottom:9px; }
+.map-key { display:flex; align-items:center; gap:8px; margin-top:3px; color:var(--muted); font-size:13px; }
+.map-key i { width:17px; border-top:2px solid #777b77; transform:rotate(-7deg); }
+.map-key[data-route=intro] i { border-top-style:dashed; }
+.map-missing { margin-top:7px; font-size:12px; color:var(--muted); }
+.orbits { position:relative; width:100%; max-width:490px; justify-self:center; height:184px; }
+.connections { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+.connections path { fill:none; stroke:#888c84; stroke-width:1.4; stroke-linecap:round; vector-effect:non-scaling-stroke; }
+.connections path[data-route=intro] { stroke-dasharray:3 5; }
+.orbit-person,.orbit-self { position:absolute; transform:translate(-50%,-50%); display:grid; place-items:center; }
+.orbit-self { left:50%; top:51%; width:45px; height:43px; border-radius:49% 53% 48% 44%; background:var(--ink); color:white; font:italic 16px Georgia,serif; }
+.orbit-person { width:44px; height:44px; border:0; padding:0; background:transparent; }
+.sketch { display:grid; place-items:center; border:1.25px solid var(--stamp-ink,#554633); color:var(--stamp-ink,#554633); background:var(--stamp,#f2dfbe); border-radius:47% 56% 42% 51% / 44% 45% 55% 59%; position:relative; isolation:isolate; }
+.sketch:after { position:absolute; content:""; inset:2px -2px -1px 1px; border:1px solid currentColor; opacity:.35; border-radius:52% 44% 57% 41% / 52% 58% 45% 45%; transform:rotate(-8deg); z-index:-1; pointer-events:none; }
+.orbit-person .sketch { height:32px; width:33px; font:italic 600 12px Georgia,serif; }
+.orbit-person[data-route=intro] .sketch { border-style:dashed; }
+.stamp-name { position:absolute; top:calc(50% + 17px); width:76px; text-align:center; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; color:#444743; background:#fafaf7; font-size:10px; line-height:1.1; }
+.orbit-person:hover .sketch,.orbit-person:focus-visible .sketch { transform:rotate(-5deg) scale(1.12); }
+[data-pigment="1"] { --stamp:#dce8dd; --stamp-ink:#405843; }
+[data-pigment="2"] { --stamp:#e1e4f5; --stamp-ink:#485074; }
+[data-pigment="3"] { --stamp:#f4dbd1; --stamp-ink:#784d42; }
+[data-pigment="4"] { --stamp:#dcebef; --stamp-ink:#365965; }
+[data-pigment="5"] { --stamp:#ede3f1; --stamp-ink:#664c70; }
 
-.reach-map{margin:16px 0 8px;display:grid;grid-template-columns:184px minmax(0,1fr);align-items:center;gap:14px;padding:14px 22px 14px 8px;color:#effbeb;background:radial-gradient(ellipse at 8% 100%,#285447,transparent 64%),#182d29;border-radius:18px;overflow:hidden}
-.orbits{width:178px;height:178px;position:relative;margin:auto;background:radial-gradient(circle,#c7f4bf22 0 3%,transparent 52%);isolation:isolate}
-.orbits::before,.orbits::after{position:absolute;content:"";border:1px solid #b6e8cc64;inset:calc(50% - 38px);border-radius:50%;z-index:-1}
-.orbits::after{inset:calc(50% - 72px);border-style:dashed;border-color:#b6e8cc4d}
-.orbit-self,.orbit-person{position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;line-height:1;border-radius:100%;font-size:11px;font-weight:750}
-.orbit-self{left:50%;top:50%;height:33px;width:33px;background:#14251e;border:1px solid #d1f1c4;color:#e2fadb}
-.orbit-person{width:30px;height:30px;border:1px solid #d0f7d0;background:#cbf9b3;color:#163d2d;box-shadow:0 2px 10px #061c274d;transition:scale .16s}
-.orbit-person[data-route=intro]{background:#9edbd1;border-color:#bcfff0}
-.orbit-person:hover,.orbit-person:focus-visible{scale:1.07;outline:2px solid white;outline-offset:2px}
-.reach-map h2{font-size:22px;color:#f1ffeb;margin-bottom:7px}
-.map-key{display:flex;align-items:center;gap:7px;margin:6px 0;font-size:12px;color:#d5eadc}.map-key i{width:9px;height:9px;background:#cbf9b3;border-radius:100%}.map-key[data-route=intro] i{background:#9edbd1}
-.reach-map .map-missing{color:#c0d1c8;font-size:11px;margin-top:9px}
-@media(max-width:420px){.reach-map{grid-template-columns:160px minmax(0,1fr);gap:0;padding:6px 11px 6px 0}.orbits{transform:scale(.88);transform-origin:45% 50%;margin-left:-3px}.reach-map h2{font-size:19px}}
-@media(max-width:315px){.reach-map{grid-template-columns:1fr}.reach-map section{padding:0 14px 10px}}
-@media(prefers-reduced-motion:reduce){.orbit-person{transition:none}}
+.section-heading { display:flex; justify-content:space-between; align-items:baseline; gap:8px; margin:23px 0 12px; }
+.count,.sub,.reason,.evidence,.notice { color:var(--muted); font-size:13px; overflow-wrap:anywhere; }
+.people-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(295px,100%),1fr)); gap:12px; align-items:start; }
+.card { min-width:0; padding:18px; border:1px solid var(--line); border-radius:14px 16px 15px 13px; background:white; box-shadow:0 2px 3px #10131706; overflow-wrap:anywhere; }
+#body > .card,#body > .empty { margin-top:12px; }
+.card-head { display:flex; align-items:center; gap:10px; }
+.card-main { flex:1; min-width:0; }
+.card-stamp { width:39px; height:38px; flex:0 0 39px; font:italic 600 15px Georgia,serif; }
+.badge { display:inline-flex; align-items:center; gap:4px; color:#775126; font-size:11px; font-weight:600; white-space:nowrap; }
+.badge::before { content:"↗"; font-size:16px; font-style:italic; }
+.badge[data-tone=cooling] { color:#505d88; }
+.badge[data-tone=cooling]::before { content:"↘"; }
+.badge[data-tone=new]::before { content:"+"; }
+.sub:not(:empty) { margin-top:3px; }
+.reason,.signal,.route { margin-top:12px; }
+.route,.legs { display:flex; align-items:center; flex-wrap:wrap; gap:5px; font-size:13px; }
+.route { color:#51544f; }
+.signal { border-left:2px solid #bfc7c3; padding-left:11px; }
+.signal p { margin-bottom:4px; }
+.signal small,.evidence { color:var(--muted); font-size:12px; }
+.evidence { margin:5px 0; }
+.move { margin-top:14px; padding-top:12px; border-top:1px solid var(--line); }
+.move b { display:block; line-height:1.3; font-weight:650; font-size:15px; }
+.move .sub { display:block; }
+.card-foot { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-top:13px; }
+.card-foot .secondary,.card-foot .primary { font-size:12px; padding:7px 9px; }
+.card-foot .primary + .primary { background:white; color:var(--ink); border-color:var(--line); }
+.path,.intro-draft,.empty { margin:12px 0; padding:14px; background:var(--surface); border:1px solid var(--line); border-radius:11px; }
+.empty p,.notice { margin:8px 0; }
+.path label,.intro-draft label { display:flex; align-items:center; gap:7px; min-height:44px; font-weight:600; }
+.path input { accent-color:var(--ink); }
+.legs { margin:4px 0; }
+.leg { background:white; border:1px solid var(--line); padding:2px 6px; border-radius:6px; }
+.intro-draft label:has(textarea) { display:block; margin-top:10px; }
+.intro-draft label textarea { margin-top:6px; }
+.intro-draft textarea { display:block; width:100%; min-height:105px; padding:10px; resize:vertical; background:white; border:1px solid #b8bcb8; border-radius:9px; }
+.intro-draft-preview { padding:12px; margin-top:9px; border:1px solid var(--line); border-radius:8px; background:white; white-space:pre-wrap; }
+@media (prefers-reduced-motion:no-preference) {
+  .sketch,.card { transition:transform .2s ease,box-shadow .2s ease; }
+  .people-grid > .card { animation:appear .28s both; }
+  @keyframes appear { from { opacity:.3; translate:0 5px; } to { opacity:1; translate:0 0; } }
+}
+@media (hover:hover) {
+  .people-grid > .card:hover { box-shadow:0 4px 12px #1013170c; transform:translateY(-2px); }
+}
+@media(max-width:530px) {
+  main { padding:10px 13px 20px; }
+  h1 { margin-top:12px; }
+  .reach-map { grid-template-columns:1fr; padding:12px 14px; }
+  .reach-map section { display:flex; align-items:baseline; flex-wrap:wrap; gap:4px 12px; }
+  .reach-map h2 { flex:1 0 auto; margin:0; white-space:nowrap; }
+  .orbits { height:174px; }
+  .card { padding:14px; }
+  .search { padding-left:12px; }
+  .controls { gap:3px; }
+}
 </style>
 </head>
 <body>
 <main id="gravity">
   <header>
-    <p class="brand"><span class="brand-mark" aria-hidden="true"></span>Gravity</p>
+    <p class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.9 1.4L15.6 2.0L17.2 3.0L18.5 4.2L19.6 5.6L20.5 7.1L21.0 8.7L21.2 10.4L21.1 12.0L20.8 13.6L20.2 15.0L19.4 16.3L18.4 17.3L17.2 18.2L15.9 18.8L14.6 19.2L13.3 19.4L12.0 19.3L10.8 18.9L9.7 18.4L8.7 17.8L7.9 16.9L7.2 16.0L6.8 15.0L6.5 14.0L6.5 13.0M20.3 18.9L18.8 20.1L17.2 21.0L15.5 21.6L13.7 21.8L12.0 21.8L10.3 21.4L8.8 20.8L7.4 19.9L6.3 18.8L5.3 17.6L4.6 16.3L4.2 14.8L4.0 13.4L4.1 12.0L4.4 10.7L5.0 9.4L5.7 8.4L6.6 7.5L7.6 6.8L8.7 6.2L9.8 6.0L10.9 5.9L12.0 6.0L13.0 6.3L13.9 6.7M1.9 15.7L1.6 13.8L1.6 12.0L2.0 10.2L2.6 8.6L3.5 7.1L4.7 5.9L6.0 4.8L7.4 4.1L8.9 3.6L10.5 3.4L12.0 3.5L13.4 3.8L14.8 4.4L15.9 5.2L16.9 6.1L17.7 7.2L18.3 8.4L18.6 9.6L18.7 10.8L18.6 12.0L18.3 13.1L17.8 14.1L17.2 15.0L16.4 15.7L15.6 16.3" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="3.5" fill="currentColor"/></svg>Gravity</p>
     <button id="manage-watches" class="header-action" type="button" disabled>Watch updates</button>
     <h1>Network brief</h1>
-    <p class="lede">See what changed and who can help you reach someone.</p>
   </header>
+  <form class="search" id="search">
+    <svg xmlns="http://www.w3.org/2000/svg" role="presentation" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10.3" cy="10.3" r="6.5"/><path d="m15.4 15.4 5.4 5.4" stroke-linecap="round"/></svg>
+    <input type="search" aria-label="Find a person" id="person-search" placeholder="Name or LinkedIn URL" maxlength="300">
+    <button class="primary" type="submit" id="find-person" disabled>Find person</button>
+  </form>
   <div class="controls">
     <div class="group" role="group" aria-label="Review period" id="period">
       <button type="button" data-window="7" aria-pressed="false">7 days</button>
@@ -117,10 +166,7 @@ h3{font-size:16px;letter-spacing:-.025em;line-height:1.25}
       <button class="secondary" type="button" id="cancel" hidden>Cancel</button>
     </div>
   </div>
-  <form class="search" id="search">
-    <input type="search" aria-label="Find a person" id="person-search" placeholder="Name or LinkedIn URL" maxlength="300">
-    <button class="primary" type="submit" id="find-person" disabled>Find person</button>
-  </form>
+
   <div class="group" role="group" aria-label="Filter network changes" id="filters" hidden>
     <button type="button" data-filter="all" aria-pressed="true">All</button>
     <button type="button" data-filter="news" aria-pressed="false">News</button>
@@ -429,12 +475,69 @@ function updateFilterCounts(people) {
   });
 }
 
+function makeStamp(name, identity, className) {
+  const words = name.replace(/\s*\([^)]*\)\s*$/u, "").trim().split(/\s+/u);
+  const initials = [words[0], ...(words.length > 1 ? [words.at(-1)] : [])]
+    .filter(Boolean).map((word) => Array.from(word)[0]).join("").toLocaleUpperCase();
+  const stamp = text("span", initials, "sketch " + className);
+  const color = Array.from(identity || name).reduce((sum, letter) => sum + letter.codePointAt(0), 0) % 6;
+  stamp.dataset.pigment = String(color);
+  stamp.setAttribute("aria-hidden", "true");
+  return stamp;
+}
+
+function postIdeaAction(foot, card, subject) {
+  const section = text("section", null, "intro-draft");
+  section.hidden = true;
+  const label = text("label", "Example post for X");
+  const editor = document.createElement("textarea");
+  editor.maxLength = 2000;
+  editor.setAttribute("aria-label", label.textContent);
+  editor.value = "Before a product demo, try asking: “What did you do the last time this problem came up?” A real example tells you more than a wish list. What question gets you the most useful answer?";
+  label.append(editor);
+  const note = text("p", "An evergreen sales topic. Edit it for the people you want to reach.", "sub");
+  const actions = text("div", null, "card-foot");
+  const launch = button("What should I post?", () => {
+    section.hidden = !section.hidden;
+    launch.setAttribute("aria-expanded", String(!section.hidden));
+    if (!section.hidden) editor.focus();
+  }, "primary");
+  launch.setAttribute("aria-expanded", "false");
+  const tailor = button("Tailor in ChatGPT", async () => {
+    if (draftPending || !editor.value.trim()) return;
+    draftPending = true;
+    tailor.disabled = true;
+    try {
+      const reference = subject.id ? "Gravity person ID " + JSON.stringify(subject.id)
+        : subject.prospectId ? "Gravity board buyer ID " + JSON.stringify(subject.prospectId) : "";
+      const context = reference ? " Check for verified public professional work by " + reference + "." : "";
+      const prompt = "Help me refine this public post for X." + context
+        + " Use only verified public material for claims about a person. If none is available, keep the idea evergreen."
+        + " Keep names, private contact details, relationship evidence, and routes out of the post."
+        + " Draft in chat only. Do not publish or save it. My editable draft: " + JSON.stringify(editor.value.trim());
+      const result = await request("ui/message", {role:"user",content:[{type:"text",text:prompt}]}).promise;
+      if (result?.isError) throw Error("Chat unavailable");
+      setStatus("Draft opened in this chat.");
+    } catch {
+      setStatus("ChatGPT could not open this draft. You can still edit it here.", true);
+    } finally {
+      draftPending = false;
+      tailor.disabled = !editor.value.trim();
+    }
+  }, "primary");
+  editor.addEventListener("input", () => { tailor.disabled = draftPending || !editor.value.trim(); });
+  actions.append(tailor);
+  section.append(note, label, actions);
+  foot.prepend(launch);
+  card.append(section);
+}
+
 function renderRow(person) {
   const card = text("article", null, "card");
   const head = text("div", null, "card-head");
   const identity = text("div", null, "card-main");
   identity.append(text("h3", person.name, "identity"), text("p", [person.title, person.company].filter(Boolean).join(" · "), "sub"));
-  head.append(identity);
+  head.append(makeStamp(person.name, person.personId || person.prospectId, "card-stamp"), identity);
   if (["warmer", "cooling", "new"].includes(person.direction)) {
     const label = { warmer: "Warmer", cooling: "Cooling", new: "New connection" }[person.direction];
     const badge = text("span", label, "badge");
@@ -446,7 +549,7 @@ function renderRow(person) {
   if (person.route) {
     const route = text("div", null, "route");
     if (person.route.kind === "direct") {
-      route.append(text("b", "Direct"), text("span", "· " + person.route.label));
+      route.append(text("b", person.route.label[0].toUpperCase() + person.route.label.slice(1) + " connection"));
     } else {
       route.append(text("b", "Via " + person.route.who), text("span", "· " + person.route.label));
     }
@@ -456,7 +559,7 @@ function renderRow(person) {
   appendMove(card, person.move);
   const foot = text("div", null, "card-foot");
   const subject = { id: person.personId, prospectId: person.prospectId };
-  if (person.personId) foot.append(button("View routes", () => load({ window: current.window, person: person.personId })));
+  if (person.personId) foot.append(button(person.route?.kind === "direct" ? "View contact" : "View routes", () => load({ window: current.window, person: person.personId })));
   if ((subject.id || subject.prospectId) && !["already_asked","keep_warming","review_public_signal","review_route"].includes(person.move.kind)) {
     foot.append(draftAction("Draft in ChatGPT", "approach", subject));
   }
@@ -464,7 +567,11 @@ function renderRow(person) {
     if (canDraftCall(person.move, person.signals)) foot.append(draftAction("Draft call opener", "call", subject));
     if (hasPublicSignal(person.signals)) foot.append(draftAction("Draft a post", "post", subject));
   }
-  if (foot.childElementCount) card.append(foot);
+  card.append(foot);
+  if (person.route?.kind !== "direct" || ["unknown", "light"].includes(person.route.label) || person.move.kind === "keep_warming") {
+    postIdeaAction(foot, card, subject);
+  }
+  if (!foot.childElementCount) foot.remove();
   return card;
 }
 
@@ -621,10 +728,14 @@ function introDraftComposer(person, getRoute, lockRoutes, kind = "intro") {
 function renderPerson(result) {
   const person = result.person;
   const card = text("article", null, "card");
-  card.append(text("h2", person.name, "identity"), text("p", [person.title, person.company].filter(Boolean).join(" · "), "sub"));
+  const heading = text("div", null, "card-head");
+  const identity = text("div", null, "card-main");
+  identity.append(text("h2", person.name, "identity"), text("p", [person.title, person.company].filter(Boolean).join(" · "), "sub"));
+  heading.append(makeStamp(person.name, person.id, "card-stamp"), identity);
+  card.append(heading);
   if (person.direct) {
     const route = text("div", null, "route");
-    route.append(text("b", "1 step"), text("span", "You → " + person.name), text("span", "· " + person.direct.label));
+    route.append(text("b", person.direct.label[0].toUpperCase() + person.direct.label.slice(1) + " connection"));
     card.append(route);
     if (person.direct.evidence?.length) card.append(text("p", person.direct.evidence.join(" · "), "evidence"));
   }
@@ -632,6 +743,13 @@ function renderPerson(result) {
   let selected = person.paths.find((path) => path.ask.ok);
   const foot = text("div", null, "card-foot");
   const subject = { id: person.id };
+  appendMove(card, person.move);
+  if (!person.direct || ["unknown", "light"].includes(person.direct.label) || person.move.kind === "keep_warming") {
+    const postActions = text("div", null, "card-foot");
+    card.append(postActions);
+    postIdeaAction(postActions, card, subject);
+  }
+  result.signals.forEach((signal) => appendSignal(card, signal));
   const routeInputs = [];
   let intro;
   let direct;
@@ -643,6 +761,11 @@ function renderPerson(result) {
   intro = selected && introDraftComposer(person, () => selected, lockDrafts("intro"));
   direct = returnToEmail && person.direct && introDraftComposer(person, () => null, lockDrafts("direct"), "direct");
   if (person.paths.length) {
+    const alternatives = person.direct ? document.createElement("details") : null;
+    if (alternatives) {
+      alternatives.append(text("summary", "Other ways to reach them"));
+      card.append(alternatives);
+    }
     for (const path of person.paths) {
       const option = text("div", null, "path");
       const name = text("label");
@@ -653,7 +776,7 @@ function renderPerson(result) {
       radio.checked = path === selected;
       routeInputs.push({ input: radio, available: path.ask.ok });
       radio.addEventListener("change", () => { selected = path; });
-      name.append(radio, text("span", path.who + " · 2 steps"));
+      name.append(radio, text("span", "Through " + path.who));
       const legs = text("div", null, "legs");
       legs.append(text("span", "You"), "→", text("span", path.toIntroducer.label, "leg"), text("span", path.who), "→",
         text("span", path.toTarget.label, "leg"), text("span", person.name));
@@ -661,17 +784,16 @@ function renderPerson(result) {
       const evidence = [...new Set([...path.toIntroducer.evidence, ...path.toTarget.evidence])].slice(0, 4);
       if (evidence.length) option.append(text("p", evidence.join(" · "), "evidence"));
       if (!path.ask.ok) option.append(text("p", path.ask.instead ?? path.ask.why, "evidence"));
-      card.append(option);
+      (alternatives || card).append(option);
     }
   }
-  result.signals.forEach((signal) => appendSignal(card, signal));
-  appendMove(card, person.move);
   if (direct) foot.append(direct.launch);
   if (intro) foot.append(intro.launch);
   else if (!direct && ["message_direct","reconnect_first","warm_message"].includes(person.move.kind)) foot.append(draftAction("Draft in ChatGPT", "approach", subject));
   if (canDraftCall(person.move, result.signals)) foot.append(draftAction("Draft call opener", "call", subject));
   if (hasPublicSignal(result.signals)) foot.append(draftAction("Draft a post", "post", subject));
-  if (foot.childElementCount) card.append(foot);
+  card.append(foot);
+  if (!foot.childElementCount) foot.remove();
   if (direct) card.append(direct.section);
   if (intro) card.append(intro.section);
   content.append(card);
@@ -683,34 +805,51 @@ function renderReachMap(people) {
   if (!reachable.length) return;
   const widget = text("div", null, "reach-map");
   const orbits = text("div", null, "orbits");
-  orbits.setAttribute("role","group");
-  orbits.setAttribute("aria-label","Network distance. Choose a person to see the path.");
-  orbits.append(text("span", "You", "orbit-self"));
+  orbits.setAttribute("role", "group");
+  orbits.setAttribute("aria-label", "Network distance. Choose a person to see the path.");
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("class", "connections");
+  svg.setAttribute("viewBox", "0 0 100 100");
+  svg.setAttribute("preserveAspectRatio", "none");
+  svg.setAttribute("aria-hidden", "true");
+  orbits.append(svg, text("span", "You", "orbit-self"));
   const key = text("section");
   key.append(text("h2", "Your reach"));
-  for (const kind of ["direct","intro"]) {
-    const group = reachable.filter((p) => p.route.kind === kind);
-    const radius = kind === "direct" ? 38 : 72;
+  for (const kind of ["direct", "intro"]) {
+    const count = reachable.filter((person) => person.route.kind === kind).length;
+    if (!count) continue;
     const legend = text("p", null, "map-key");
     legend.dataset.route = kind;
-    legend.append(text("i"), group.length + (kind === "direct" ? " direct" : " via an intro"));
+    legend.append(text("i"), count + (kind === "direct" ? " direct" : " via an intro"));
     key.append(legend);
-    group.forEach((p, index) => {
-      const nameParts = p.name.trim().split(/\s+/u);
-      const initials = [nameParts[0], ...(nameParts.length > 1 ? [nameParts.at(-1)] : [])].map((part) => Array.from(part)[0]).join("");
-      const node = button(initials, () => load({ window: current.window, person: p.personId }), "orbit-person");
-      const angle = (2 * Math.PI * index / group.length) + (kind === "direct" ? -1.1 : .55);
-      node.style.left = (89 + radius * Math.cos(angle)) + "px";
-      node.style.top = (89 + radius * Math.sin(angle)) + "px";
-      node.dataset.route = kind;
-      node.title = p.name + (kind === "direct" ? " · direct" : " · via " + p.route.who);
-      node.setAttribute("aria-label", node.title + ". View relationship.");
-      orbits.append(node);
-    });
   }
+  // The brief has at most six people. Spread the first two across the page;
+  // remaining names occupy distinct seats instead of piling up on one orbit.
+  const seats = [[17,32],[81,64],[65,16],[25,76],[86,26],[52,84]];
+  reachable.forEach((person, index) => {
+    const [x, y] = seats[index % seats.length];
+    const path = document.createElementNS(svg.namespaceURI, "path");
+    const bend = index % 2 ? 7 : -8;
+    path.setAttribute("d", "M50 51 Q" + ((50+x)/2+bend) + " " + ((51+y)/2-bend) + " " + x + " " + y);
+    path.dataset.route = person.route.kind;
+    svg.append(path);
+    const node = button("", () => load({window:current.window, person:person.personId}), "orbit-person");
+    const stamp = makeStamp(person.name, person.personId, "");
+    const name = person.name.trim();
+    const shortName = Array.from(name).length <= 14 ? name : name.split(/\s+/u)[0];
+    const caption = text("span", shortName, "stamp-name");
+    caption.setAttribute("aria-hidden", "true");
+    node.append(stamp, caption);
+    node.style.left = x + "%";
+    node.style.top = y + "%";
+    node.dataset.route = person.route.kind;
+    node.title = person.name + (person.route.kind === "direct" ? " · direct" : " · via " + person.route.who);
+    node.setAttribute("aria-label", node.title + ". View relationship.");
+    orbits.append(node);
+  });
   const unknown = people.length - reachable.length;
   if (unknown) key.append(text("p", unknown + " with no confirmed path in this brief", "map-missing"));
-  widget.append(orbits, key);
+  widget.append(key, orbits);
   content.append(widget);
 }
 
@@ -777,7 +916,12 @@ function render() {
   if (current.view === "connected_mail") {
     renderEmailNetwork(current.mail);
   } else if (current.view === "empty") {
-    content.append(text("p", current.note, "empty"));
+    const empty = text("section", null, "empty");
+    empty.append(text("p", current.note));
+    const actions = text("div", null, "card-foot");
+    empty.append(actions);
+    postIdeaAction(actions, empty, {});
+    content.append(empty);
   } else if (current.view === "choices") {
     content.append(text("h2", "Which person did you mean?", "section-heading"));
     for (const person of current.people) {
