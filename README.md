@@ -27,7 +27,7 @@ codex plugin add gravity-chatgpt-plugin@gravity-team
 
 Restart the ChatGPT desktop app and open a new chat in Codex or Work mode. Choose Gravity and start in the conversation. Connect your Gravity account only when you want a live lookup. If your Codex CLI does not prompt for authorization, run `codex mcp list` to see the configured server name, then use `codex mcp login <name>`.
 
-Workspace admins who use package uploads can download the [v0.3.0 portable plugin ZIP](https://github.com/gibouu/gravity-chatgpt-plugin/releases/download/v0.3.0/gravity-chatgpt-plugin-0.3.0.zip). [OpenAI marketplace setup](https://developers.openai.com/plugins/build/plugins/)
+Workspace admins who use package uploads can download a portable plugin ZIP from the releases page. [Gravity releases](https://github.com/gibouu/gravity-chatgpt-plugin/releases) · [OpenAI marketplace setup](https://developers.openai.com/plugins/build/plugins/)
 
 ## Workflows
 

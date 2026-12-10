@@ -4,8 +4,12 @@ import { START_PANEL } from "./start-panel";
 
 export const START_TOOL = "start_gravity";
 export const START_URI = "ui://gravity/start";
+const START_UI_META = { ui: { prefersBorder: true, csp: { connectDomains: [], resourceDomains: [] } } };
 export const START_RESOURCE: Resource = {
-  uri: START_URI, name: "Get started with Gravity", mimeType: "text/html;profile=mcp-app",
+  uri: START_URI,
+  name: "Get started with Gravity",
+  mimeType: "text/html;profile=mcp-app",
+  _meta: START_UI_META,
 };
 
 export function startResult(): CallToolResult {
@@ -16,11 +20,11 @@ export function startResult(): CallToolResult {
 }
 
 export function readStartPanel() {
-  return { contents: [{ uri: START_URI, mimeType: START_RESOURCE.mimeType, text: START_PANEL, _meta: { ui: { prefersBorder: true } } }] };
+  return { contents: [{ uri: START_URI, mimeType: START_RESOURCE.mimeType, text: START_PANEL, _meta: START_UI_META }] };
 }
 
 export function registerStartGravity(server: McpServer) {
-  server.registerResource(START_RESOURCE.name, START_URI, { mimeType: START_RESOURCE.mimeType }, readStartPanel);
+  server.registerResource(START_RESOURCE.name, START_URI, { mimeType: START_RESOURCE.mimeType, _meta: START_UI_META }, readStartPanel);
   server.registerTool(START_TOOL, {
     title: "Start Gravity",
     description: "Open Gravity in ChatGPT to choose between drafting from user-selected chat context and reviewing your connected Gravity activity. No account or personal data is needed to open this screen.",

@@ -22,6 +22,7 @@ describe("Gravity first use inside ChatGPT", () => {
       protocolVersion: "2025-11-25", capabilities: {}, clientInfo: { name: "guest-test", version: "1" },
     });
     expect(hello.response.status).toBe(200);
+    expect(hello.body.result.serverInfo).toEqual({ name: "gravity", version: "0.3.0" });
     const { body } = await rpc("tools/list");
     const tools: {name: string; _meta: Record<string,unknown>}[] = body.result.tools;
     expect(tools.map(t => t.name)).toEqual(expect.arrayContaining(["start_gravity","reconnect_history","save_outreach_draft"]));
@@ -40,6 +41,9 @@ describe("Gravity first use inside ChatGPT", () => {
     const list = await rpc("resources/list");
     expect(list.body.result.resources.map((r: { uri: string }) => r.uri)).toEqual([START_URI]);
     const { body } = await rpc("resources/read", { uri: START_URI });
+    const meta = { ui: { prefersBorder: true, csp: { connectDomains: [], resourceDomains: [] } } };
+    expect(list.body.result.resources[0]._meta).toEqual(meta);
+    expect(body.result.contents[0]._meta).toEqual(meta);
     expect(body.result.contents[0].text).toContain("Draft from this chat");
     expect(body.result.contents[0].text).toContain("Find a reconnect");
   });
