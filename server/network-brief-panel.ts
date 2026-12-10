@@ -46,30 +46,30 @@ h3 { font-size:18px; letter-spacing:-.038em; line-height:1.2; }
 .status:empty,[hidden] { display:none!important; }
 .status[data-error=true],.intro-draft [data-error=true] { color:var(--warn); }
 
-.reach-map { display:grid; grid-template-columns:minmax(115px, .72fr) minmax(250px, 1.28fr); align-items:center; padding:12px clamp(14px,3vw,27px); border:1px solid var(--line); border-radius:18px 21px 17px 20px; overflow:hidden; background-color:#fafaf7; background-image:radial-gradient(#85877938 .65px,transparent .85px); background-size:12px 12px; }
+.reach-map { display:grid; grid-template-columns:minmax(115px, .72fr) minmax(0, 1.28fr); align-items:center; padding:12px clamp(14px,3vw,27px); border:1px solid var(--line); border-radius:18px 21px 17px 20px; overflow:hidden; background-color:#fafaf7; background-image:radial-gradient(#85877938 .65px,transparent .85px); background-size:12px 12px; }
 .reach-map h2 { font:italic 500 clamp(24px,4vw,34px)/1.12 "Baskervville",Georgia,serif; letter-spacing:-.055em; margin-bottom:9px; }
 .map-key { display:flex; align-items:center; gap:8px; margin-top:3px; color:var(--muted); font-size:13px; }
 .map-key i { width:17px; border-top:2px solid #777b77; transform:rotate(-7deg); }
 .map-key[data-route=intro] i { border-top-style:dashed; }
 .map-missing { margin-top:7px; font-size:12px; color:var(--muted); }
-.orbits { position:relative; width:100%; max-width:490px; justify-self:center; height:184px; }
+.orbits { position:relative; width:100%; max-width:410px; justify-self:center; }
 .connections { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
 .connections path { fill:none; stroke:#888c84; stroke-width:1.4; stroke-linecap:round; vector-effect:non-scaling-stroke; }
 .connections path[data-route=intro] { stroke-dasharray:3 5; }
 .orbit-person,.orbit-self { position:absolute; transform:translate(-50%,-50%); display:grid; place-items:center; }
-.orbit-self { left:50%; top:51%; width:45px; height:43px; border-radius:49% 53% 48% 44%; background:var(--ink); color:white; font:italic 16px Georgia,serif; }
+.orbit-self { left:50%; top:50%; width:45px; height:43px; border-radius:49% 53% 48% 44%; background:var(--ink); color:white; font:italic 16px Georgia,serif; }
 .orbit-person { width:44px; height:44px; border:0; padding:0; background:transparent; }
 .sketch { display:grid; place-items:center; border:1.25px solid var(--stamp-ink,#554633); color:var(--stamp-ink,#554633); background:var(--stamp,#f2dfbe); border-radius:47% 56% 42% 51% / 44% 45% 55% 59%; position:relative; isolation:isolate; }
 .sketch:after { position:absolute; content:""; inset:2px -2px -1px 1px; border:1px solid currentColor; opacity:.35; border-radius:52% 44% 57% 41% / 52% 58% 45% 45%; transform:rotate(-8deg); z-index:-1; pointer-events:none; }
 .orbit-person .sketch { height:32px; width:33px; font:italic 600 12px Georgia,serif; }
 .orbit-person[data-route=intro] .sketch { border-style:dashed; }
-.stamp-name { position:absolute; top:calc(50% + 17px); width:76px; text-align:center; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; color:#444743; background:#fafaf7; font-size:10px; line-height:1.1; }
+.stamp-name { position:absolute; top:calc(50% + 17px); width:68px; text-align:center; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; color:#444743; background:#fafaf7; font-size:10px; line-height:1.1; }
 .orbit-person:hover .sketch,.orbit-person:focus-visible .sketch { transform:rotate(-5deg) scale(1.12); }
-[data-pigment="1"] { --stamp:#dce8dd; --stamp-ink:#405843; }
-[data-pigment="2"] { --stamp:#e1e4f5; --stamp-ink:#485074; }
-[data-pigment="3"] { --stamp:#f4dbd1; --stamp-ink:#784d42; }
-[data-pigment="4"] { --stamp:#dcebef; --stamp-ink:#365965; }
-[data-pigment="5"] { --stamp:#ede3f1; --stamp-ink:#664c70; }
+.sketch[data-strength=strong] { --stamp:#943449; --stamp-ink:#fff7f3; border-color:#742637; }
+.sketch[data-strength=good] { --stamp:#eaa49e; --stamp-ink:#55272c; }
+.sketch[data-strength=light] { --stamp:#f6c395; --stamp-ink:#65401f; }
+.sketch[data-strength=unknown] { --stamp:#d2e4f5; --stamp-ink:#2d506e; }
+.map-hint { margin:7px 0 11px; color:var(--muted); font-size:12px; }
 
 .section-heading { display:flex; justify-content:space-between; align-items:baseline; gap:8px; margin:23px 0 12px; }
 .count,.sub,.reason,.evidence,.notice { color:var(--muted); font-size:13px; overflow-wrap:anywhere; }
@@ -79,11 +79,7 @@ h3 { font-size:18px; letter-spacing:-.038em; line-height:1.2; }
 .card-head { display:flex; align-items:center; gap:10px; }
 .card-main { flex:1; min-width:0; }
 .card-stamp { width:39px; height:38px; flex:0 0 39px; font:italic 600 15px Georgia,serif; }
-.contact-tile { width:100%; text-align:left; display:grid; gap:10px; color:var(--ink); background:var(--tint,#f5f5f3); border-color:var(--edge,#deded9); min-height:112px; }
-.contact-tile[data-heat=strong] { --tint:#ffe0cf; --edge:#e7b498; }
-.contact-tile[data-heat=good] { --tint:#ffeac6; --edge:#e5ca9c; }
-.contact-tile[data-heat=light] { --tint:#fff0de; --edge:#ead2b6; }
-.contact-tile[data-heat=cool] { --tint:#deebfd; --edge:#afc9e9; }
+.contact-tile { width:100%; text-align:left; display:grid; gap:10px; color:var(--ink); background:white; min-height:112px; }
 .contact-tile .identity { display:block; font-size:18px; font-weight:670; line-height:1.2; letter-spacing:-.035em; }
 .contact-tile .sub { display:block; line-height:1.25; }
 .contact-tile .reason { margin:0; color:#46494d; }
@@ -146,8 +142,9 @@ h3 { font-size:18px; letter-spacing:-.038em; line-height:1.2; }
   h1 { margin-top:12px; }
   .reach-map { grid-template-columns:1fr; padding:12px 14px; }
   .reach-map section { display:flex; align-items:baseline; flex-wrap:wrap; gap:4px 12px; }
+  .map-hint { order:1; flex-basis:100%; margin:0; }
   .reach-map h2 { flex:1 0 auto; margin:0; white-space:nowrap; }
-  .orbits { height:174px; }
+  .orbits { max-width:330px; }
   .card { padding:14px; }
   .controls { gap:3px; }
 }
@@ -465,13 +462,18 @@ function canDraftCall(move, signals) {
   return move.kind !== "already_asked" && (["message_direct", "warm_message"].includes(move.kind) || hasPublicSignal(signals));
 }
 
-function makeStamp(name, identity, className) {
+// Distances share the same drawing units on both axes and at every screen size.
+const reachRadii = {strong:76, good:96, light:115, unknown:132};
+function reachStrength(label) {
+  return Object.hasOwn(reachRadii, label) ? label : "unknown";
+}
+
+function makeStamp(name, strength, className) {
   const words = name.replace(/\s*\([^)]*\)\s*$/u, "").trim().split(/\s+/u);
   const initials = [words[0], ...(words.length > 1 ? [words.at(-1)] : [])]
     .filter(Boolean).map((word) => Array.from(word)[0]).join("").toLocaleUpperCase();
   const stamp = text("span", initials, "sketch " + className);
-  const color = Array.from(identity || name).reduce((sum, letter) => sum + letter.codePointAt(0), 0) % 6;
-  stamp.dataset.pigment = String(color);
+  stamp.dataset.strength = reachStrength(strength);
   stamp.setAttribute("aria-hidden", "true");
   return stamp;
 }
@@ -516,22 +518,14 @@ function postAction(foot, card, subject) {
   foot.prepend(trigger);
 }
 
-function cardHeat(person) {
-  const strength = person.route?.label;
-  if (!["strong", "good", "light"].includes(strength)) return "unknown";
-  if (person.direction === "cooling") return "cool";
-  return person.direction === "warmer" ? strength : "unknown";
-}
-
 function renderRow(person) {
   const tile = button("", (event) => openContact(person, event.currentTarget), "card contact-tile");
-  tile.dataset.heat = cardHeat(person);
   tile.setAttribute("aria-label", "Open " + person.name);
   tile.setAttribute("aria-haspopup", "dialog");
   const head = text("span", null, "card-head");
   const identity = text("span", null, "card-main");
   identity.append(text("span", person.name, "identity"), text("span", [person.title, person.company].filter(Boolean).join(" · "), "sub"));
-  head.append(makeStamp(person.name, person.personId || person.prospectId, "card-stamp"), identity);
+  head.append(makeStamp(person.name, person.route?.label, "card-stamp"), identity);
   tile.append(head);
   const strength = person.route?.label || "unknown";
   const meaning = strength === "unknown" ? "Relationship unknown" : strength[0].toUpperCase() + strength.slice(1) + " connection";
@@ -564,7 +558,9 @@ async function openContact(person, trigger) {
   byId("close-contact").focus({preventScroll:true});
   if (!person.personId) {
     const detail = text("article", null, "card");
-    detail.append(text("h2", person.name, "identity"));
+    const heading = text("div", null, "card-head");
+    heading.append(makeStamp(person.name, person.route?.label, "card-stamp"), text("h2", person.name, "identity"));
+    detail.append(heading);
     if (person.reason) detail.append(text("p", person.reason, "reason"));
     person.signals.forEach((signal) => appendSignal(detail, signal));
     appendMove(detail, person.move);
@@ -584,7 +580,7 @@ async function openContact(person, trigger) {
     if (sheetRead !== read.id || !sheet.open || disposed) return;
     const result = response?.structuredContent;
     if (response?.isError || result?.view !== "person" || result.person.id !== person.personId) throw Error("Contact unavailable");
-    renderPerson(result, sheetBody);
+    renderPerson(result, sheetBody, reachStrength(person.route?.label));
     setStatus("");
   } catch {
     if (sheetRead !== read.id || !sheet.open || disposed) return;
@@ -752,13 +748,13 @@ function introDraftComposer(person, getRoute, lockRoutes, kind = "intro") {
   return { launch, section };
 }
 
-function renderPerson(result, target = content) {
+function renderPerson(result, target = content, selectedStrength) {
   const person = result.person;
   const card = text("article", null, "card");
   const heading = text("div", null, "card-head");
   const identity = text("div", null, "card-main");
   identity.append(text("h2", person.name, "identity"), text("p", [person.title, person.company].filter(Boolean).join(" · "), "sub"));
-  heading.append(makeStamp(person.name, person.id, "card-stamp"), identity);
+  heading.append(makeStamp(person.name, selectedStrength ?? person.direct?.label ?? person.paths[0]?.label, "card-stamp"), identity);
   card.append(heading);
   if (person.direct) {
     const route = text("div", null, "route");
@@ -825,54 +821,65 @@ function renderPerson(result, target = content) {
 
 
 function renderReachMap(people) {
-  const reachable = people.filter((p) => p.personId && p.route);
-  if (!reachable.length) return;
+  if (!people.length) return;
   const widget = text("div", null, "reach-map");
   const orbits = text("div", null, "orbits");
   orbits.setAttribute("role", "group");
   orbits.setAttribute("aria-label", "Network distance. Choose a person to see the path.");
   const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   svg.setAttribute("class", "connections");
-  svg.setAttribute("viewBox", "0 0 100 100");
-  svg.setAttribute("preserveAspectRatio", "none");
   svg.setAttribute("aria-hidden", "true");
   orbits.append(svg, text("span", "You", "orbit-self"));
   const key = text("section");
-  key.append(text("h2", "Your reach"));
+  key.append(text("h2", "Your reach"), text("p", "Closer means a stronger tie.", "map-hint"));
   for (const kind of ["direct", "intro"]) {
-    const count = reachable.filter((person) => person.route.kind === kind).length;
+    const count = people.filter((person) => person.route?.kind === kind).length;
     if (!count) continue;
     const legend = text("p", null, "map-key");
     legend.dataset.route = kind;
     legend.append(text("i"), count + (kind === "direct" ? " direct" : " via an intro"));
     key.append(legend);
   }
-  // The brief has at most six people. Spread the first two across the page;
-  // remaining names occupy distinct seats instead of piling up on one orbit.
-  const seats = [[17,32],[81,64],[65,16],[25,76],[86,26],[52,84]];
-  reachable.forEach((person, index) => {
-    const [x, y] = seats[index % seats.length];
-    const path = document.createElementNS(svg.namespaceURI, "path");
-    const bend = index % 2 ? 7 : -8;
-    path.setAttribute("d", "M50 51 Q" + ((50+x)/2+bend) + " " + ((51+y)/2-bend) + " " + x + " " + y);
-    path.dataset.route = person.route.kind;
-    svg.append(path);
+  const width = 340;
+  const points = people.map((person, index) => {
+    const strength = reachStrength(person.route?.label);
+    const radius = reachRadii[strength];
+    const angle = (index * 360 / people.length - 150) * Math.PI / 180;
+    return {person, strength, dx:radius * Math.cos(angle), dy:radius * Math.sin(angle)};
+  });
+  // Fit the height to the actual contacts while leaving room for names and focus rings.
+  const height = 2 * (Math.max(45, ...points.map(point => Math.abs(point.dy))) + 38);
+  orbits.style.aspectRatio = width + " / " + height;
+  svg.setAttribute("viewBox", "0 0 " + width + " " + height);
+  points.forEach(({person, strength, dx, dy}) => {
+    const x = width / 2 + dx;
+    const y = height / 2 + dy;
+    if (person.route) {
+      const path = document.createElementNS(svg.namespaceURI, "path");
+      const bendX = width / 2 + dx * .5 - dy * .09;
+      const bendY = height / 2 + dy * .5 + dx * .09;
+      path.setAttribute("d", "M" + width / 2 + " " + height / 2 + " Q" + bendX + " " + bendY + " " + x + " " + y);
+      path.dataset.route = person.route.kind;
+      svg.append(path);
+    }
     const node = button("", (event) => openContact(person, event.currentTarget), "orbit-person");
     node.setAttribute("aria-haspopup", "dialog");
-    const stamp = makeStamp(person.name, person.personId, "");
+    const stamp = makeStamp(person.name, strength, "");
     const name = person.name.trim();
     const shortName = Array.from(name).length <= 14 ? name : name.split(/\s+/u)[0];
     const caption = text("span", shortName, "stamp-name");
     caption.setAttribute("aria-hidden", "true");
     node.append(stamp, caption);
-    node.style.left = x + "%";
-    node.style.top = y + "%";
-    node.dataset.route = person.route.kind;
-    node.title = person.name + (person.route.kind === "direct" ? " · direct" : " · via " + person.route.who);
+    node.style.left = x / width * 100 + "%";
+    node.style.top = y / height * 100 + "%";
+    node.dataset.strength = strength;
+    node.dataset.route = person.route?.kind || "unverified";
+    const routeLabel = person.route?.kind === "intro" ? "via " + person.route.who : person.route ? "direct" : "no confirmed path";
+    node.title = person.name + " · " + routeLabel + " · " + (strength === "unknown" ? "strength unverified" : strength + " connection");
     node.setAttribute("aria-label", node.title + ". View relationship.");
     orbits.append(node);
   });
-  const unknown = people.length - reachable.length;
+  const unknown = people.filter(person => !person.route).length;
   if (unknown) key.append(text("p", unknown + " with no confirmed path in this brief", "map-missing"));
   widget.append(key, orbits);
   content.append(widget);

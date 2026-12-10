@@ -44,12 +44,47 @@ try {
   await selects('close-review').click();
   const contact = panel.getByRole('button', {name:'Open Casey Vale'});
   await contact.waitFor();
-  assert.equal(await contact.getAttribute('data-heat'),'good');
-  assert.equal(await panel.getByRole('button',{name:'Open Simon Park'}).getAttribute('data-heat'),'cool');
   const map = panel.getByRole('group',{name:/Network distance/});
+  const readStamp = async locator => locator.evaluate(node => ({
+    strength:node.dataset.strength,
+    color:getComputedStyle(node).backgroundColor,
+  }));
+  const samples = [
+    {name:'Casey Vale',strength:'good'},
+    {name:'Simon Park',strength:'strong'},
+  ];
+  const stamps = new Map();
+  for (const sample of samples) {
+    const tile = panel.getByRole('button',{name:'Open ' + sample.name});
+    const node = map.getByRole('button',{name:new RegExp(sample.name)});
+    const stamp = await readStamp(tile.locator('.sketch'));
+    assert.equal(stamp.strength,sample.strength);
+    assert.equal(await tile.evaluate(el => getComputedStyle(el).backgroundColor),'rgb(255, 255, 255)');
+    assert.equal(await node.getAttribute('data-strength'),sample.strength);
+    assert.deepEqual(await readStamp(node.locator('.sketch')),stamp);
+    stamps.set(sample.name,stamp);
+  }
+  assert.notEqual(stamps.get('Casey Vale').color,stamps.get('Simon Park').color);
+  for (const width of [375,1152]) {
+    await page.setViewportSize({width,height:850});
+    const distances = await map.evaluate(el => {
+      const center = node => {
+        const box = node.getBoundingClientRect();
+        return {x:box.x + box.width/2,y:box.y + box.height/2};
+      };
+      const you = center(el.querySelector('.orbit-self'));
+      return Object.fromEntries([...el.querySelectorAll('.orbit-person')].map(node => {
+        const point = center(node);
+        return [node.dataset.strength,Math.hypot(point.x - you.x,point.y - you.y)];
+      }));
+    });
+    assert.ok(distances.strong < distances.good, width + 'px map should place Strong inside Good');
+  }
+  console.log('PASS white cards, consistent relationship stamps and strength-based map distance');
   await map.getByRole('button',{name:/Casey Vale/}).click();
   const dialog = panel.getByRole('dialog',{name:'Casey Vale'});
   await dialog.getByRole('heading',{name:'Casey Vale'}).waitFor();
+  assert.deepEqual(await readStamp(dialog.locator('.card-stamp').first()),stamps.get('Casey Vale'));
   await page.keyboard.press('Escape');
   await dialog.waitFor({state:'hidden'});
   await selects('review-toggle').click();
