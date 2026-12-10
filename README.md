@@ -6,6 +6,8 @@ Gravity helps a rep answer three questions in a conversation. Why reach out now?
 
 Choose **Set up Gravity** after installation. On hosts that support onboarding, Setup opens the bundled skill in this conversation or a new one. Start with a person, a company and role, or a writing task. You can also ask for setup on a later visit.
 
+Choose **My email network** to see people from a synced mailbox. On first connection, authorize Gravity and optionally connect Gmail in the same visit. ChatGPT resumes the conversation after authorization. If you need to add a mailbox later, choose **Connect** in the panel. The panel refreshes on return and also has a **Check again** button. Select a verified contact to review the relationship and prepare outreach.
+
 Choose a suggested question or type “Find people in sales at Stripe.” Gravity can return up to six visible network matches and three further prospects from its board. **Keep** and **Skip** let you review each person and **Undo** changes a decision. **Review next 5** continues through available matches. Choose **Find more people** for a fresh batch of up to three public professional profiles with source links. ChatGPT compares results with people already shown in this conversation. For a kept Gravity contact, choose a draft or watch when you want one.
 
 To build an initial contact list or writing profile, choose the work sources for this chat. The skill can use available Gmail, Calendar, and CRM tools for bounded reads. It uses original text from your own sent messages for a tone sample when you request it. You can also draft from a goal and details you provide in chat.
@@ -14,7 +16,7 @@ Explore the [interactive browser demo](https://gibouu.github.io/gravity-chatgpt-
 
 ![Example network brief with a relationship map and suggested next steps](demo/network-map.png)
 
-Gravity uses its own OAuth connection for saved data. Choose which sources to sync in [Gravity](https://app.buildgravity.co/settings#sources). Anything you choose to bring to ChatGPT separately stays in the conversation during the chat-only workflow. Gravity does not use another plugin’s mailbox or calendar grant.
+Gravity uses its own OAuth connection for saved data. For email, the panel opens [Gravity’s mailbox connection page](https://app.buildgravity.co/connect/email). Anything you choose to bring to ChatGPT separately stays in the conversation during the chat-only workflow. Gravity does not use another plugin’s mailbox or calendar grant.
 
 ## Install the team plugin
 

@@ -15,11 +15,13 @@ output{display:block;margin-top:12px;font-size:13px}output:empty{display:none}
 <h1>Who do you want to reach?</h1><div class="actions">
 <button type="button" data-choice="draft"><strong>Draft from this chat</strong><span>Use a person and a goal you choose to share.</span></button>
 <button type="button" data-choice="history"><strong>Find a reconnect</strong><span>Use six months of activity from your linked Gravity account.</span></button>
+<button type="button" data-choice="email"><strong>My email network</strong><span>Find people in the email source you authorized in Gravity.</span></button>
 </div><output aria-live="polite"></output></main>
 <script>
 const prompts = {
   draft: "Help me draft a short outreach message from details I choose to share in this chat. Ask for my target and goal if they are missing.",
-  history: "Show me people I could reconnect with from the last six months of available activity in my Gravity account."
+  history: "Show me people I could reconnect with from the last six months of available activity in my Gravity account.",
+  email: "Show my email network in Gravity. Call Gravity's network_brief with connected_mail=true and display its interactive panel here. Use only live sources authorized in my Gravity account. If a provider connection is indispensable, show the Connect button in that panel. I’ll authorize the mailbox on the page it opens, return here, and choose Check again. Do not use another ChatGPT connector, demo fixtures, or imports."
 };
 const status = document.querySelector("output");
 const buttons = Array.from(document.querySelectorAll("button"));

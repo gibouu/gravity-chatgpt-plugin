@@ -9,14 +9,14 @@ try { state = JSON.parse(localStorage.getItem(storageKey)) || {}; } catch { stat
 state.revisions ||= {};
 state.screens ||= {};
 state.notes ||= [];
-const scenes = { brief: {}, person: { person: 'demo-casey' }, choices: { person: 'Casey' }, empty: { person: 'Unknown' } };
+const scenes = { brief: {}, email: { connected_mail: true }, person: { person: 'demo-casey' }, choices: { person: 'Casey' }, empty: { person: 'Unknown' } };
 let frame, revision, screen = '', route, args, result;
 let currentConversation;
 const activeRevisions = {};
 const panelKind = () => $('scene').value === 'starter' ? 'starter' : 'network';
 let generation = 0;
 let nextId = 0, handshake, protocol = '2025-11-25';
-const liveScenes = { brief: {}, person: { person: 'James Okafor' }, choices: { person: 'Ledgerline' }, empty: { person: 'Nobody Example Missing' } };
+const liveScenes = { brief: {}, email: scenes.email, person: { person: 'James Okafor' }, choices: { person: 'Ledgerline' }, empty: { person: 'Nobody Example Missing' } };
 function selectedArgs() {
   return ($('provider').value === 'fixtures' ? scenes : liveScenes)[$('scene').value] || {};
 }
@@ -286,6 +286,12 @@ window.addEventListener('message', async e => {
       }
       capture();
       const request = (msg.params.content || []).map(x => x.text || '').join(' ');
+      if (request.includes('connected_mail')) {
+        reply({});
+        $('scene').value = 'email';
+        sceneChanged();
+        return;
+      }
       const history = request.includes('six months');
       route = 'fixtures/starter/' + (history ? 'history' : 'draft');
       showConversation({ request, answer: history

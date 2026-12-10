@@ -45,6 +45,9 @@ test('serves the public panel on loopback using only Node and local files', {tim
 });
 
 test('fictional search and route choices use stable IDs', () => {
+  assert.deepEqual(toolResult({connected_mail:true}).structuredContent, {
+    view:'connected_mail', window:30, mail:{state:'not_connected',people:[]}
+  });
   assert.equal(toolResult().structuredContent.view, 'brief');
   const choices = toolResult({person:'Casey'}).structuredContent;
   assert.equal(choices.people.length, 2);
