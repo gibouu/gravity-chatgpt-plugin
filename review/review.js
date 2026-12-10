@@ -11,11 +11,14 @@ state.screens ||= {};
 state.notes ||= [];
 const scenes = { brief: {}, person: { person: 'demo-casey' }, choices: { person: 'Casey' }, empty: { person: 'Unknown' } };
 let frame, revision, screen = '', route, args, result;
+let currentConversation;
+const activeRevisions = {};
+const panelKind = () => $('scene').value === 'starter' ? 'starter' : 'network';
 let generation = 0;
 let nextId = 0, handshake, protocol = '2025-11-25';
 const liveScenes = { brief: {}, person: { person: 'James Okafor' }, choices: { person: 'Ledgerline' }, empty: { person: 'Nobody Example Missing' } };
 function selectedArgs() {
-  return ($('provider').value === 'fixtures' ? scenes : liveScenes)[$('scene').value];
+  return ($('provider').value === 'fixtures' ? scenes : liveScenes)[$('scene').value] || {};
 }
 async function rpc(method, params, notifyOnly = false) {
   const headers = { 'content-type': 'application/json', accept: 'application/json, text/event-stream', 'mcp-protocol-version': protocol };
@@ -56,6 +59,19 @@ function option(value, label) {
   item.textContent = label;
   return item;
 }
+function showRevisions() {
+  const kind = panelKind();
+  const choices = Object.values(state.revisions).filter(item => (item.kind || 'network') === kind).reverse();
+  $('revision').replaceChildren(...choices.map(item => option(item.revision,
+    item.revision + (item.revision === activeRevisions[kind] ? ' · Current' : ''))));
+  $('revision').value = revision;
+}
+function showConversation(turn) {
+  currentConversation = turn;
+  $('conversation').hidden = !turn;
+  $('request').textContent = turn ? 'You: ' + turn.request : '';
+  $('answer').textContent = turn ? 'Gravity: ' + turn.answer : '';
+}
 function screens() {
   $('history').replaceChildren(option('', 'Live preview'));
   for (const entry of Object.values(state.screens).reverse()) {
@@ -77,7 +93,7 @@ function snapshotHTML() {
     if (field.type === 'radio' || field.type === 'checkbox') field.toggleAttribute('checked', controls[i].checked);
     else field.setAttribute('value', controls[i].value);
   });
-  for (const el of copy.querySelectorAll('script,[data-review-pin]')) el.remove();
+  for (const el of copy.querySelectorAll('script,[data-review-pins]')) el.remove();
   for (const el of copy.querySelectorAll('*')) {
     for (const attr of Array.from(el.attributes)) if (attr.name.startsWith('on')) el.removeAttribute(attr.name);
   }
@@ -90,7 +106,7 @@ function capture() {
   const existing = Object.values(state.screens).find(s => s.revision === revision && s.html === html && s.route === route);
   if (existing) return existing.id;
   const id = crypto.randomUUID();
-  state.screens[id] = { id, revision, route, html, time: Date.now() };
+  state.screens[id] = { id, revision, route, html, conversation: currentConversation, time: Date.now() };
   save();
   screens();
   return id;
@@ -128,8 +144,12 @@ function noteList(focus) {
 }
 function pins() {
   const doc = frame.contentDocument;
-  doc?.querySelectorAll('[data-review-pin]').forEach(el => el.remove());
+  doc?.querySelector('[data-review-pins]')?.remove();
   if (!doc?.body) return;
+  const layer = doc.createElement('div');
+  layer.dataset.reviewPins = '';
+  // A note taken on a wider screen keeps its coordinates without widening the panel.
+  layer.style.cssText = 'position:absolute;inset:0;overflow-x:clip;pointer-events:none;';
   for (const n of relevantNotes()) {
     const marker = doc.createElement('button');
     marker.type = 'button';
@@ -137,13 +157,16 @@ function pins() {
     marker.textContent = String(state.notes.indexOf(n) + 1);
     marker.setAttribute('aria-label', 'Open review note ' + marker.textContent);
     marker.style.cssText = 'position:absolute;z-index:99999;min-width:19px;height:19px;padding:0 3px;border:1px solid white;border-radius:50%;background:#913b13;color:white;font:600 11px/16px system-ui;box-shadow:0 0 0 1px #913b13;left:' + n.x + 'px;top:' + n.y + 'px;';
+    marker.style.pointerEvents = 'auto';
+    marker.style.minHeight = '19px';
     marker.onclick = () => noteList(n.id);
-    doc.body.append(marker);
+    layer.append(marker);
   }
+  doc.body.append(layer);
 }
 function attachNotes() {
   const doc = frame.contentDocument;
-  const section = doc.getElementById('gravity');
+  const section = doc.getElementById('gravity') || doc.querySelector('main');
   if (section && !screen) {
     const targetFrame = frame;
     new MutationObserver(() => {
@@ -173,8 +196,11 @@ function mount(snapshot = '') {
   $('status').textContent = '';
   const archived = state.screens[screen];
   if (archived) route = archived.route;
+  else if (panelKind() === 'starter') route = 'fixtures/starter';
+  showConversation(archived?.conversation);
   frame = document.createElement('iframe');
-  frame.title = archived ? 'Saved Gravity panel' : 'Gravity network panel';
+  frame.title = archived ? 'Saved Gravity panel' : panelKind() === 'starter' ? 'Get started with Gravity' : 'Gravity network panel';
+  frame.classList.toggle('starter', panelKind() === 'starter');
   const current = frame;
   frame.addEventListener('load', () => {
     if (current !== frame || !frame.contentDocument?.body) return;
@@ -203,6 +229,7 @@ window.addEventListener('message', async e => {
   if (msg.method === 'ui/initialize') {
     reply({ protocolVersion: msg.params?.protocolVersion || '2026-01-26', hostInfo: { name: 'Gravity local review', version: '1.0.0' }, hostCapabilities: { serverTools: {}, openLinks: {}, message: {} }, hostContext: { theme: 'light' } });
   } else if (msg.method === 'ui/notifications/initialized') {
+    if (panelKind() === 'starter') { frame.dataset.ready = 'true'; return; }
     const ticket = generation;
     let data;
     try { data = await readBrief(args); }
@@ -249,13 +276,41 @@ window.addEventListener('message', async e => {
   } else if (msg.method === 'notifications/cancelled') {
     clearTimeout(pending.get(msg.params.requestId)); pending.delete(msg.params.requestId);
   } else if (msg.method === 'ui/message' || msg.method === 'ui/open-link') {
+    if (msg.method === 'ui/message' && panelKind() === 'starter') {
+      if ($('mode').value === 'fail') {
+        $('mode').value = 'normal';
+        send({ id:msg.id, error:{ code:-32000, message:'Mock host declined the message.' } });
+        return;
+      }
+      capture();
+      const request = (msg.params.content || []).map(x => x.text || '').join(' ');
+      const history = request.includes('six months');
+      route = 'fixtures/starter/' + (history ? 'history' : 'draft');
+      showConversation({ request, answer: history
+        ? 'The fictional six-month sample contains one work contact. Simon Park at Paper Kite appears on a September 17 calendar entry. Check the meeting notes for a next step. You can also ask to look back two years.'
+        : 'Who would you like to reach, and what would you like to ask them?' });
+      delete frame.dataset.snapshot;
+      reply({});
+      return;
+    }
     $('status').textContent = msg.method === 'ui/message' ? 'Draft request in mock chat: ' + (msg.params.content || []).map(x => x.text || '').join(' ') : 'Source selected: ' + msg.params.url;
     reply({});
   } else if (msg.id !== undefined) {
     send({ id: msg.id, error: { code: -32601, message: 'Unsupported review action' } });
   }
 });
-$('provider').onchange = $('scene').onchange = () => { handshake = undefined; capture(); setFixture(selectedArgs()); mount(); };
+function sceneChanged() {
+  handshake = undefined;
+  capture();
+  revision = activeRevisions[panelKind()];
+  showRevisions();
+  for (const item of $('mode').options) item.hidden = panelKind() === 'starter' && !['normal', 'fail'].includes(item.value);
+  $('mode').value = 'normal';
+  $('data-source').hidden = panelKind() === 'starter' || $('provider').options.length === 1;
+  setFixture(selectedArgs());
+  mount();
+}
+$('provider').onchange = $('scene').onchange = sceneChanged;
 $('revision').onchange = () => { capture(); revision = $('revision').value; setFixture(selectedArgs()); mount(); };
 $('history').onchange = () => {
   const requested = $('history').value;
@@ -264,19 +319,22 @@ $('history').onchange = () => {
   mount(requested);
 };
 try {
-  const response = await fetch(new URL('panel.json', base));
-  if (!response.ok) throw Error(await response.text());
-  const current = await response.json();
+  const [current, starter] = await Promise.all(['panel.json', 'starter.json'].map(async path => {
+    const response = await fetch(new URL(path, base));
+    if (!response.ok) throw Error(await response.text());
+    return response.json();
+  }));
   if (current.hasGravityServer) {
     $('provider').prepend(option('mcp', 'Gravity demo'), option('sandbox', 'Draft sandbox'));
     $('provider').value = 'mcp';
     $('data-source').hidden = false;
   }
-  state.revisions[current.revision] ||= { ...current, time: Date.now() };
+  for (const [kind, resource] of Object.entries({ network: current, starter })) {
+    state.revisions[resource.revision] ||= { ...resource, kind, time: Date.now() };
+    activeRevisions[kind] = resource.revision;
+  }
   save();
-  revision = current.revision;
-  for (const item of Object.values(state.revisions).reverse()) $('revision').append(option(item.revision, item.revision + (item.revision === revision ? ' · Current' : '')));
-  $('revision').value = revision;
-  setFixture({});
-  mount();
+  const requestedScene = new URLSearchParams(location.search).get('scene');
+  if (requestedScene && [...$('scene').options].some(item => item.value === requestedScene)) $('scene').value = requestedScene;
+  sceneChanged();
 } catch (error) { $('status').textContent = error.message; }

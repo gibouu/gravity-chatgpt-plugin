@@ -156,12 +156,13 @@ function briefText(result: Brief): string {
 }
 
 export function registerNetworkBrief(server: McpServer, ctx: ToolContext) {
-  server.registerResource("Gravity network brief", NETWORK_BRIEF_URI, { mimeType }, async () => ({
+  const meta = { ui: { prefersBorder: true, csp: { connectDomains: [], resourceDomains: [] } } };
+  server.registerResource("Gravity network brief", NETWORK_BRIEF_URI, { mimeType, _meta: meta }, async () => ({
     contents: [{
       uri: NETWORK_BRIEF_URI,
       mimeType,
       text: NETWORK_BRIEF_HTML,
-      _meta: { ui: { prefersBorder: true } },
+      _meta: meta,
     }],
   }));
   server.registerTool(
@@ -175,6 +176,7 @@ export function registerNetworkBrief(server: McpServer, ctx: ToolContext) {
       },
       annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
       _meta: {
+        securitySchemes: [{ type: "oauth2", scopes: ["gravity"] }],
         ui: { resourceUri: NETWORK_BRIEF_URI, visibility: ["model", "app"] },
         "openai/ui": { entrypoints: [{ type: "global" }, { type: "thread" }] },
       },

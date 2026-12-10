@@ -7,10 +7,12 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parents[1]
 parser = argparse.ArgumentParser(description=__doc__)
-marketplaces = parser.add_mutually_exclusive_group()
-marketplaces.add_argument("--team-marketplace", type=Path, metavar="NEW_DIR",
+mode = parser.add_mutually_exclusive_group()
+mode.add_argument("--submission-candidate", action="store_true",
+                  help="Build the separately named public-review ZIP with five positive and three negative cases.")
+mode.add_argument("--team-marketplace", type=Path, metavar="NEW_DIR",
                           help="Create a release catalog with the production OAuth connection.")
-marketplaces.add_argument("--demo-marketplace", action="store_true",
+mode.add_argument("--demo-marketplace", action="store_true",
                           help="Create a local catalog using the fictional loopback server.")
 args = parser.parse_args()
 if args.team_marketplace and args.team_marketplace.exists():
@@ -19,11 +21,25 @@ if args.team_marketplace and args.team_marketplace.exists():
 manifest = json.loads((ROOT / "plugin.json").read_text())
 settings = manifest["extensions"]["com.openai"]
 interface = settings["interface"]
-assert len(interface["shortDescription"]) <= 30
-assert 1 <= len(interface["defaultPrompt"]) <= 3
+assert 1 <= len(interface["displayName"]) <= 30
+assert 1 <= len(interface["shortDescription"]) <= 30
+assert 1 <= len(interface["longDescription"]) <= 4000
+prompts = interface["defaultPrompt"]
+assert 1 <= len(prompts) <= 3
+assert len({" ".join(prompt.split()) for prompt in prompts}) == len(prompts)
+assert all(prompt.strip() and len(prompt) <= 128 and "\n" not in prompt for prompt in prompts)
+assert not manifest.get("apps") and not settings.get("apps")
 mcp = json.loads((ROOT / "mcp.json").read_text())["mcpServers"]["gravity"]
 assert (mcp["type"], mcp["url"]) == ("streamable-http", "https://app.buildgravity.co/api/mcp")
-assert mcp["extensions"]["com.openai"]["auth"]["client"]["mode"] == "dcr"
+auth = mcp["extensions"]["com.openai"]["auth"]
+assert auth == {
+    "type": "mixed",
+    "authorizationUrl": "https://app.buildgravity.co/oauth/authorize",
+    "tokenUrl": "https://app.buildgravity.co/oauth/token",
+    "registrationUrl": "https://app.buildgravity.co/oauth/register",
+    "client": {"mode": "dcr"},
+    "baseScopes": ["gravity"],
+}
 skills = sorted(ROOT.glob("skills/*/SKILL.md"))
 assert {p.parent.name for p in skills} == {"onboard-gravity", "network-brief", "find-intro-path", "plan-outreach", "find-reachable-buyers", "watch-network", "prepare-for-meeting"}
 assert ROOT / settings["onboardingSkill"] in skills
@@ -37,20 +53,36 @@ for skill in skills:
     command = ["ruby", "-ryaml", "-rjson", "-e", "puts JSON.generate(YAML.safe_load(STDIN.read))"]
     meta = json.loads(subprocess.check_output(command, input=frontmatter, text=True))
     assert meta["name"] == skill.parent.name and meta["description"].strip(), skill
-out = ROOT / "dist" / f"{manifest['name']}-{manifest['version']}.zip"
+contents = {file.relative_to(ROOT).as_posix(): file.read_bytes() for file in files}
+stem = manifest["name"]
+if args.submission_candidate:
+    cases = json.loads((ROOT / "review" / "submission-cases.json").read_text())
+    assert 1 <= len(cases["prompts"]) <= 20
+    assert all(prompt.strip() and len(prompt) <= 4000 for prompt in cases["prompts"])
+    tests = cases["test_cases"]
+    assert len(tests["positive"]) == 5 and len(tests["negative"]) == 3
+    for case in tests["positive"]:
+        assert set(case) == {"description", "prompt", "tools_triggered", "expected_behavior"}
+        assert all(isinstance(value, str) and value.strip() for value in case.values())
+    for case in tests["negative"]:
+        assert set(case) == {"description", "prompt"}
+        assert all(isinstance(value, str) and value.strip() for value in case.values())
+    settings["review"].update(cases)
+    contents["plugin.json"] = (json.dumps(manifest, indent=2, ensure_ascii=False) + "\n").encode()
+    stem = "gravity-chatgpt-public-submission-candidate"
+out = ROOT / "dist" / f"{stem}-{manifest['version']}.zip"
 out.parent.mkdir(exist_ok=True)
 with ZipFile(out, "w", compression=ZIP_DEFLATED) as bundle:
-    for file in files:
+    for name, data in contents.items():
         # Fix ZIP timestamps and permissions so every checkout produces the same release.
-        info = ZipInfo(file.relative_to(ROOT).as_posix())
+        info = ZipInfo(name)
         info.create_system = 3
         info.external_attr = 0o100644 << 16
-        bundle.writestr(info, file.read_bytes(), compress_type=ZIP_DEFLATED)
+        bundle.writestr(info, data, compress_type=ZIP_DEFLATED)
 with ZipFile(out) as bundle:
     assert bundle.testzip() is None
-    assert set(bundle.namelist()) == {p.relative_to(ROOT).as_posix() for p in files}
-    for file in files:
-        assert bundle.read(file.relative_to(ROOT).as_posix()) == file.read_bytes()
+    assert set(bundle.namelist()) == set(contents)
+    assert all(bundle.read(name) == data for name, data in contents.items())
 print(f"{out} ({len(skills)} skills, {len(files)} verified files)")
 
 if not args.team_marketplace and not args.demo_marketplace:
@@ -75,7 +107,7 @@ if args.demo_marketplace:
     (plugin / "mcp.json").write_text(json.dumps(demo_mcp, indent=2) + "\n")
 else:
     # Codex CLI 0.173 rejects per-server extensions in a local portable catalog.
-    # It discovers OAuth from this same endpoint's protected-resource challenge.
+    # Keep the URL portable. Some Codex versions require explicit MCP login.
     team_mcp = json.loads((plugin / "mcp.json").read_text())
     del team_mcp["mcpServers"]["gravity"]["extensions"]
     (plugin / "mcp.json").write_text(json.dumps(team_mcp, indent=2) + "\n")
@@ -85,6 +117,7 @@ index.parent.mkdir(parents=True, exist_ok=True)
 entry = {
     "name": manifest["name"],
     "source": {"source": "local", "path": "./plugins/" + manifest["name"]},
+    "policy": {"authentication": "ON_USE"},
 }
 marketplace = {
     "name": "gravity-local" if args.demo_marketplace else "gravity-team",

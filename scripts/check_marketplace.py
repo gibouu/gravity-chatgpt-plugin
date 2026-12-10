@@ -73,7 +73,9 @@ with tempfile.TemporaryDirectory(prefix="gravity-check-") as scratch:
     assert added["marketplaceName"] == CATALOG
     catalog = Path(added["installedRoot"])
     selector = PLUGIN + "@" + CATALOG
-    assert cli("list", "--marketplace", CATALOG, "--available")["available"][0]["pluginId"] == selector
+    available = cli("list", "--marketplace", CATALOG, "--available")["available"][0]
+    assert available["pluginId"] == selector
+    assert available["authPolicy"] == "ON_USE", available
     installed = cli("add", selector)
     package = Path(installed["installedPath"])
     assert package.resolve().is_relative_to(profile)
