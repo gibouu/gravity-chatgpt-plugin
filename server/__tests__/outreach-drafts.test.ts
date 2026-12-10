@@ -61,7 +61,7 @@ const stored = () => db.query<{ id: string; draft: string; status: string }>(
 const directRoute = { person_id: ID.ines };
 const directText = "Hi Ines,\n\nI would love to catch up and hear what you are working on.\n\nSam";
 const editedDirectText = "Hi Ines,\n\nCould we catch up next week?\n\nSam";
-const previewDirect = (personId = ID.ines) => client.callTool({ name: "preview_direct_outreach_draft", arguments: { person_id: personId } });
+const previewDirect = (personId: string = ID.ines) => client.callTool({ name: "preview_direct_outreach_draft", arguments: { person_id: personId } });
 const saveDirect = (version: string, text: string, approved = true) => client.callTool({
   name: "save_direct_outreach_draft", arguments: { ...directRoute, version, text, approved },
 });
