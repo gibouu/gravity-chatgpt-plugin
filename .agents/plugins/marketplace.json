@@ -9,6 +9,9 @@
       "source": {
         "source": "local",
         "path": "./plugins/gravity-chatgpt-plugin"
+      },
+      "policy": {
+        "authentication": "ON_USE"
       }
     }
   ]
